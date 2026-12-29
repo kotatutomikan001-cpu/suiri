@@ -192,7 +192,16 @@ function updateEv(){const n=evCount();$("evDisp").textContent=n?"証拠 "+"●".
 const NAMES={utsuro:"うつろ",kataru:"繰言かたる",tomoko:"トモコ",wabisuke:"ワビスケ",mini:"ミニうつろ",rijicho:"理事長",maidcho:"メイド長",narr:"",goshu:"ごしゅ"};
 const COLORS={utsuro:"#ffe66d",kataru:"#f0c8ff",tomoko:"#ffb3d9",wabisuke:"#9fe8a8",mini:"#ffd9a0",rijicho:"#9fd8ff",maidcho:"#c9b8ff",narr:"#aab",goshu:"#b6ff9f"};
 let queue=[],afterQueue=null,typing=false,typeTimer=null,curText="",msgMeasure=null;
-function L(who,text){return{who,text}}
+function L(who,text,name){return{who,text,name}}
+/* かたるの話者名は、真相で本人が名乗るまでは「？？？」に伏せる。
+   ワビスケから名前を聞いた後も、一瞬の声や姿がその人物だと確定させず、
+   「かたるっぽいな？ けど出てくるの？」くらいの伏線に留める。 */
+function knownKataruName(){return !!(typeof S!=="undefined"&&S&&S.flags&&S.flags.truth);}
+function speakerName(line){
+ if(line.name)return line.name;
+ if(line.who==="kataru"&&!knownKataruName())return "？？？";
+ return NAMES[line.who]||"";
+}
 /* 句点（。／半角カタカナ用の｡）で改行する。
    引用の中の句点や「……。」の途中では切らず、閉じ括弧の後ろで切る。
    「…」と続く引用は文の途中なので、その後ろでは切らない。 */
@@ -325,11 +334,11 @@ function say(lines,after){
 function showNext(){
  if(!queue.length){$("msgNext").style.display="none";const a=afterQueue;afterQueue=null;save();if(a)a();else mainMenu();return;}
  const line=queue.shift();
- $("msgName").textContent=NAMES[line.who]||"";
+ $("msgName").textContent=speakerName(line);
  $("msgName").style.color=COLORS[line.who]||"#ffe66d";
  const pages=splitMsgPages(formatMsgText(line.text));
  curText=pages[0]||"";
- if(pages.length>1)queue.unshift(...pages.slice(1).map(t=>L(line.who,t)));
+ if(pages.length>1)queue.unshift(...pages.slice(1).map(t=>L(line.who,t,line.name)));
  typing=true;$("msgNext").style.display="none";
  showChara(line.who);
  let i=0;$("msgText").textContent="";
@@ -349,7 +358,7 @@ $("visual").addEventListener("click",advance);
 function showChara(who){
  const layer=$("charaLayer");layer.innerHTML="";
  const src=CHARA_IMAGES[who]||""; /* かたるは金髪・制服風の専用立ち絵枠。銀髪メイド服のうつろで代用しない */
- if(src){const im=document.createElement("img");im.src=src;im.alt=NAMES[who]||"";layer.appendChild(im);}
+ if(src){const im=document.createElement("img");im.src=src;im.alt=(who==="kataru"&&!knownKataruName())?"？？？":(NAMES[who]||"");layer.appendChild(im);}
  if(who==="mini"&&CHARA_IMAGES.mini){for(let i=0;i<2;i++){const im=document.createElement("img");im.src=CHARA_IMAGES.mini;im.style.maxHeight="70%";layer.appendChild(im);}}
 }
 /* ---------- メニュー ---------- */
@@ -579,9 +588,9 @@ function examine(id){
    L("narr","モニターの明かりに照らされた髪は、うつろの銀髪ではなく金髪だった。けれど服はメイド服のままだ。"),
    L("narr","「まあ、ほつれておりますわ。直して差し上げましょう」　小さな声が記録されていた。"),
    "え……？ 声はわたくしなのに、髪の色も言い方も……？ わたくし、こんな姿になった覚えはありません……。",
-   L("narr","うつろの銀髪が、ふっと金髪に変わった。服はメイド服のままだ。"),
-   L("kataru","あら、聞こえてしまいましたの？"),
-   L("narr","金髪はすぐに銀髪へ戻った。"),
+   L("narr","その時、うつろの銀髪がモニターの明かりで一瞬金色に見えた気がした。"),
+   L("kataru","……あら。"),
+   L("narr","気のせいだろうか。うつろは首をかしげている。"),
    "……あれ？ わたくし、今何か言いましたか、ごしゅ……？",
    L("narr","証拠「アーカイブの小声」を手帳に記録した。")]);}
   else if(!f.monitor){f.monitor=true;say([L("narr","昨夜の配信アーカイブ。配信終了は深夜2時。だがPCの電源は3時過ぎまで入っていた。"),
@@ -639,7 +648,7 @@ function examine(id){
    L("maidcho","うつろさんの部屋に明かりがついていました。声をかけるとドアが少し開き、顔を出したのはうつろさん本人でした。"),
    L("maidcho","ただし髪は金髪で、制服のような服に着替え、髪型も変えていました。言い方も普段と違うお嬢様口調で、「きれいにして差し上げますわ」と返事がありました。"),
    L("maidcho","配信の衣装合わせかと思い、「明日もあります。ほどほどにして休んでください」とだけ伝えて巡回を続けました。私生活まで管理するものではありませんから。"),
-   "わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。ワビスケの言ってた金髪のお嬢様と、同じ格好ですよね……？",
+   f.wabiGold?"わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。ワビスケの言ってた金髪のお嬢様と、同じ格好ですよね……？":"わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。金髪に制服のような服って、どういうことですか……？",
    L("narr","証拠「メイド長の巡回証言」を手帳に記録した。")]);}
   else say(["巡回記録は分単位で完璧です。深夜2時40分……。"]);break;
  case "sew":
@@ -650,7 +659,7 @@ function examine(id){
   else say(["裁縫道具がきれいに並んでいます。メイド長の管理は完璧です。"]);break;
  case "uniform":say([L("narr","メイド服がきれいに並んでいる。予備もきちんと揃っている。"),
   L("maidcho","予備は常に3着。不足はありません。制服のような服は、ここには置いていません。"),
-  "ワビスケの言ってた制服のような服、ここには無いんですね……。じゃあ、どこから……？"]);break;
+  f.wabiGold?"ワビスケの言ってた制服のような服、ここには無いんですね……。じゃあ、どこから……？":"制服のような服は、ここには無いんですね……。"]);break;
  case "tea":say([L("maidcho","お茶を用意しました。捜査の前に15分休憩です。"),
   "えっ、今ですか？ ……はい、メイド長。ごしゅの分もありますって。"]);break;
  case "clock":say([L("narr","時計は正確に時を刻んでいる。"),
@@ -708,11 +717,11 @@ function ask(id){
  if(id==="utsuro"){
   if(f.truth)say([S.loc==="wash"?"洗濯かご……開けるのが怖いですけど、ごしゅが一緒なら大丈夫です。":"洗面所の洗濯かご……見に行くのが怖いですけど、ごしゅが一緒なら大丈夫です。"]);
   else if(evCount()>=3&&!f.kataruHint){f.kataruHint=true;say([
-   L("narr","うつろの銀髪が、ふっと金髪に変わった。メイド服のまま、背筋がすっと伸びる。"),
-   L("kataru","あら、ごしゅ様。ごしゅぬいの王冠、きっとよく似合っておりますわ。"),
-   L("narr","金髪はすぐに銀髪へ戻った。"),
+   L("narr","うつろの背筋が、ふっとすっと伸びた。銀髪も光の加減か、金色に見えた気がする。"),
+   L("kataru","……王冠、きっとよく似合っておりますわ。"),
+   L("narr","すぐにいつものうつろの様子に戻った。……気のせいかもしれない。"),
    "……あれ？ わたくし、今何か言いましたか？ ごしゅ、どうしてそんな顔を……？"]); }
-  else if(evCount()>=4)say(["証拠が揃ってきましたね、ごしゅ。……わたくし、犯人じゃありませんからね？ たぶん。繰言かたるお嬢様って、どんな方なんでしょうか……。"]);
+  else if(evCount()>=4)say(["証拠が揃ってきましたね、ごしゅ。……わたくし、犯人じゃありませんからね？ たぶん。"+(f.wabiGold?"繰言かたるお嬢様って、どんな方なんでしょうか……。":"金髪のお嬢様って、どんな方なんでしょうか……。")]);
   else say(["ごしゅ、わたくしは犯人じゃありませんからね？ ……たぶん。",hint()]);
  }
  if(id==="tomoko"){
@@ -900,7 +909,7 @@ const CHATS=[
  "ワビスケの店、何でも売ってて便利なんですよ。",
  "ごしゅの王冠、今日も似合ってますね。",
  "深夜の配信の後、わたくし何してたんでしょう……覚えてないんです。",
- L("kataru","ごしゅ様、うつろは少し休ませて差し上げてくださいまし。"),
+ L("kataru","……うつろは少し休ませて差し上げてくださいまし。"),
  "……あれ？ わたくし、今何か言いましたか？ ごしゅ、どうしてわたくしの髪を見てるんですか……？"
 ];
 function chat(){
@@ -929,10 +938,10 @@ function confront(id){
  if(id==="utsuro"||id==="kataru"){
   if(f.truth){say([S.loc==="wash"?"もう分かってます、ごしゅ。洗濯かごを見てみましょう。":"もう分かってます、ごしゅ。洗面所へ行きましょう。"]);return;}
   if(evCount()<5){
-   if(id==="kataru")say([L("narr","うつろの銀髪が金髪に変わった。服はメイド服のままだ。"),
-    L("kataru","まあ、わたくしが犯人ですって？ まだ証拠が足りませんわ、ごしゅ様。"),
-    L("narr","かたるお嬢様の意志で、金髪は銀髪へ戻った。"),
-    "……あれ？ わたくし、今何か言いましたか……？",hint()]);
+   if(id==="kataru")say([L("narr","かたるお嬢様、と呼びかけてみたが、その姿はどこにもない。うつろがきょとんとしている。"),
+    "ごしゅ、今誰を呼んだんですか……？ まだ証拠が足りませんよ。",
+    L("kataru","……まだ、早いですわ。"),
+    L("narr","どこからか小さな声がした気がした。気のせいかもしれない。"),hint()]);
    else say(["えっ、わたくしですか！？ まだ証拠が足りませんよ、ごしゅ。",hint()]);
    return;}
   f.truth=true;
@@ -940,7 +949,7 @@ function confront(id){
    "鼻歌、巡回証言、防犯カメラの明かり、金色の糸、アーカイブの小声……。",
    "深夜3時、部屋の中で起きて何かしていたのは……わたくし？ でも、髪の色も服も髪型も、言い方まで全部お嬢様みたいで……。",
    L("narr","うつろの銀髪が、ふっと金髪に変わった。変わったのは髪の色だけで、服はメイド服のままだ。背筋が伸び、口調がお嬢様のものになる。"),
-   L("kataru","その通りですわ、ごしゅ様。深夜に目覚めていたのは、わたくし、繰言かたるでございます。"),
+   L("kataru","その通りですわ、ごしゅ様。深夜に目覚めていたのは、わたくし、繰言かたるでございます。","？？？"),
    L("kataru","うつろは入れ替わりに気付いておりませんが、わたくしだけは認識しておりますの。このことを知っておりましたのは、わたくしだけですわ。うつろにも、周りの方にも知らせておりませんでしたの。少し席を外して、身なりを整えてまいりますわ。"),
    L("narr","かたるお嬢様は一度席を外し、制服のような服に着替えて髪型も変えて戻ってきた。金髪のお嬢様の姿だ。"),
    L("kataru","衣装棚の制服のような服に着替えて髪型を変えれば、別人として振る舞えますの。メイド長様の巡回の時も、うつろの衣装合わせだと思っていただけたようですわ。"),
@@ -1013,9 +1022,9 @@ function startGame(continued){
   L("narr","配信部屋の右端、床に置いた本棚の上には、ごしゅの代表として見守ってきた「ごしゅぬい」が座っているはずだった。"),
   "ごしゅ、大変です！ 本棚の上のごしゅぬいがいなくなってしまいました……！",
   "部屋の鍵はかかってました。窓も閉まってました。記念配信にごしゅぬいがいないなんて考えられません！",
-  L("narr","うつろの銀髪が、一瞬だけ金髪に変わった。服はメイド服のままだ。"),
-  L("kataru","落ち着きなさい、うつろ。ごしゅ様の前で騒いではいけませんわ。"),
-  L("narr","金髪はすぐに銀髪へ戻った。"),
+  L("narr","慌てるうつろの銀髪が、光の加減か、一瞬だけ金色に見えた気がした。"),
+  L("kataru","……落ち着きなさい。"),
+  L("narr","気のせいかもしれない。うつろはいつも通りの様子だ。"),
   "……あれ？ わたくし、今何か言いましたか、ごしゅ……？",
   "ごしゅ探偵、一緒に調べてください。コマンドで指示してくださいね。"]);
 }
