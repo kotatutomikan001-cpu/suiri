@@ -43,14 +43,14 @@ button.cmd.sel::before{content:"▶ ";color:#ffe66d}
 button.cmd:active{background:#1d4a9e}
 #msg{border:3px solid #fff;grid-column:1/span 2;padding:12px 16px;font-size:20px;line-height:1.65;letter-spacing:1px;background:#000;position:relative;cursor:pointer;min-height:0;overflow:hidden}
 #msgName{color:#ffe66d;font-size:16px;margin-bottom:2px;min-height:1.2em}
-#msgText{white-space:pre-wrap}
+#msgText{white-space:pre-wrap;overflow-wrap:anywhere}
 #msgNext{position:absolute;right:14px;bottom:8px;color:#ffe66d;animation:blink 1s steps(2) infinite;display:none}
 @keyframes blink{50%{opacity:0}}
-.overlay{position:absolute;inset:8px;background:radial-gradient(circle at 84% 14%,rgba(255,246,175,.98) 0 40px,rgba(255,246,175,0) 82px),radial-gradient(ellipse at 16% 17%,rgba(255,255,255,.78) 0 52px,rgba(255,255,255,0) 96px),radial-gradient(ellipse at 76% 82%,rgba(255,255,255,.58) 0 64px,rgba(255,255,255,0) 116px),linear-gradient(180deg,#a9dcff 0%,#d9efff 38%,#ffe0ec 72%,#fff0c9 100%);color:#26365f;border:4px double #315b8f;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px}
-.overlay h1{margin:0;font-size:clamp(24px,5.2vw,44px);line-height:1.35;color:#74365f;text-shadow:2px 2px 0 #fff,4px 4px 0 rgba(255,209,102,.85);letter-spacing:2px}
-.overlay .sub{color:#27618f;font-size:clamp(14px,2.6vw,20px);font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
-.overlay p{margin:0;line-height:1.8;font-size:clamp(14px,2.6vw,18px);color:#34415e;text-shadow:1px 1px 0 rgba(255,255,255,.65)}
-.bigBtn{background:rgba(255,255,255,.9);color:#24466f;border:3px solid #315b8f;font-family:inherit;font-size:20px;padding:12px 34px;cursor:pointer;letter-spacing:2px;box-shadow:4px 4px 0 rgba(49,91,143,.45)}
+.overlay{position:absolute;inset:8px;background:radial-gradient(circle at 84% 14%,rgba(255,246,175,.98) 0 40px,rgba(255,246,175,0) 82px),radial-gradient(ellipse at 16% 17%,rgba(255,255,255,.78) 0 52px,rgba(255,255,255,0) 96px),radial-gradient(ellipse at 76% 82%,rgba(255,255,255,.58) 0 64px,rgba(255,255,255,0) 116px),linear-gradient(180deg,#a9dcff 0%,#d9efff 38%,#ffe0ec 72%,#fff0c9 100%);color:#26365f;border:4px double #315b8f;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(10px,3dvh,20px) 16px;gap:clamp(6px,2dvh,14px)}
+.overlay h1{margin:0;font-size:clamp(22px,min(5.2vw,9dvh),44px);line-height:1.35;color:#74365f;text-shadow:2px 2px 0 #fff,4px 4px 0 rgba(255,209,102,.85);letter-spacing:2px}
+.overlay .sub{color:#27618f;font-size:clamp(13px,min(2.6vw,4.6dvh),20px);font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
+.overlay p{margin:0;line-height:1.65;font-size:clamp(13px,min(2.6vw,4.4dvh),18px);color:#34415e;text-shadow:1px 1px 0 rgba(255,255,255,.65)}
+.bigBtn{background:rgba(255,255,255,.9);color:#24466f;border:3px solid #315b8f;font-family:inherit;font-size:clamp(15px,min(4.8vw,4.8dvh),20px);padding:clamp(6px,1.9dvh,12px) clamp(16px,4vw,34px);max-width:96%;line-height:1.3;cursor:pointer;letter-spacing:2px;box-shadow:4px 4px 0 rgba(49,91,143,.45)}
 .bigBtn.sel,.bigBtn:hover{background:#ffe58a;color:#6b3557}
 .bigBtn:active{background:#ffd166;color:#6b3557;transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(49,91,143,.45)}
 .overlay{cursor:pointer;overflow-y:auto}
@@ -77,9 +77,25 @@ button.cmd:active{background:#1d4a9e}
 @media (max-height:500px) and (orientation:landscape){
  #wrap{padding:4px;height:100dvh}
  #screen{gap:8px;padding:8px}
- button.cmd{font-size:15px;padding:4px}
+ /* コマンド8つを2列にして、スクロールなしで全部見えるようにする */
+ #cmdList{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;align-content:start}
+ button.cmd{font-size:15px;padding:5px 4px}
  #msg{font-size:15px;padding:8px 12px;line-height:1.5}
- #cmdHead{font-size:11px}
+ #cmdHead{font-size:11px;padding-bottom:3px;margin-bottom:4px}
+ .overlay{inset:4px}
+ /* ロード画面はスロット4行＋もどるを一画面に収める */
+ #loadOv h1{font-size:24px!important}
+ #loadOv p{font-size:14px;line-height:1.45}
+ .slotList{gap:6px;width:min(720px,96%)}
+ .slotBtn{font-size:14px;padding:5px 12px;line-height:1.35}
+ .slotBtn .info{display:inline;margin-left:10px;font-size:12px}
+ .delBtn{font-size:12px;padding:5px 10px}
+}
+@media (max-width:700px) and (orientation:portrait){
+ /* ロード画面も縦画面一画面に収める */
+ .slotList{gap:7px}
+ .slotBtn{font-size:15px;padding:7px 12px}
+ .delBtn{padding:7px 10px}
 }
 </style>
 </head>
@@ -175,8 +191,132 @@ function updateEv(){const n=evCount();$("evDisp").textContent=n?"証拠 "+"●".
 /* ---------- 会話 ---------- */
 const NAMES={utsuro:"うつろ",kataru:"繰言かたる",tomoko:"トモコ",wabisuke:"ワビスケ",mini:"ミニうつろ",rijicho:"理事長",maidcho:"メイド長",narr:"",goshu:"ごしゅ"};
 const COLORS={utsuro:"#ffe66d",kataru:"#f0c8ff",tomoko:"#ffb3d9",wabisuke:"#9fe8a8",mini:"#ffd9a0",rijicho:"#9fd8ff",maidcho:"#c9b8ff",narr:"#aab",goshu:"#b6ff9f"};
-let queue=[],afterQueue=null,typing=false,typeTimer=null,curText="";
+let queue=[],afterQueue=null,typing=false,typeTimer=null,curText="",msgMeasure=null;
 function L(who,text){return{who,text}}
+/* 句点（。／半角カタカナ用の｡）で改行する。
+   引用の中の句点や「……。」の途中では切らず、閉じ括弧の後ろで切る。
+   「…」と続く引用は文の途中なので、その後ろでは切らない。 */
+function formatMsgText(text){
+ text=String(text||"");
+ const closers="」』）】",quoteClosers="」』）";
+ const quoteStack=[];let out="";
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];out+=ch;
+  if("「『（".includes(ch)){quoteStack.push(false);continue;}
+  if(quoteClosers.includes(ch)){
+   const hadPeriod=quoteStack.pop();
+   const rest=text.slice(i+1),next=rest.replace(/^[ 　]+/,"");
+   if(hadPeriod&&!quoteStack.length&&next&&next[0]!=="\n"
+    &&!"とにをはがもへでやかねよ、。｡？！【".includes(next[0])){
+    out+="\n";i+=(rest.length-next.length);
+   }
+   continue;
+  }
+  if(ch!=="。"&&ch!=="｡")continue;
+  for(let k=0;k<quoteStack.length;k++)quoteStack[k]=true;
+  const depth=quoteStack.length;
+  let j=i+1;
+  while(j<text.length&&closers.includes(text[j]))j++;
+  const rest=text.slice(j),next=rest.replace(/^[ 　]+/,"");
+  if(!next||next[0]==="\n")continue;
+  if(depth>0&&j===i+1)continue; /* 引用の中 */
+  if(depth-(j-i-1)>0)continue;
+  if(j>i+1&&"とにをはがもへでやかねよ、".includes(next[0]))continue;
+  if("。｡？！【".includes(next[0]))continue;
+  if(/[0-9０-９]/.test(text[i-1]||"")&&/[0-9０-９]/.test(next[0]))continue;
+  out+=text.slice(i+1,j)+"\n";
+  for(let k=i+1;k<j;k++)if(quoteClosers.includes(text[k]))quoteStack.pop();
+  i=j+(rest.length-next.length)-1; /* 文頭の空白は落とす */
+ }
+ return out;
+}
+function msgLineHeightPx(cs){
+ const fs=parseFloat(cs.fontSize)||20;
+ let lh=parseFloat(cs.lineHeight);
+ if(!lh)lh=fs*1.65;
+ else if(lh<5)lh*=fs;
+ return lh;
+}
+function msgLineCapacity(){
+ const msg=$("msg"),name=$("msgName");
+ if(msg&&msg.clientHeight){
+  const cs=getComputedStyle(msg),ns=getComputedStyle(name);
+  const avail=msg.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)
+   -name.offsetHeight-(parseFloat(ns.marginBottom)||0);
+  return Math.max(1,Math.floor((avail-1)/msgLineHeightPx(getComputedStyle($("msgText")))));
+ }
+ /* レイアウトが取れない環境向けの概算 */
+ if(window.innerHeight<=350)return 3;
+ if(window.innerHeight<=500)return 4;
+ if(window.innerWidth<=700)return 8;
+ return 6;
+}
+function msgVisualLines(text){
+ if(!text)return 0;
+ const src=$("msgText");
+ if(src&&src.clientWidth){
+  if(!msgMeasure){
+   msgMeasure=document.createElement("div");
+   msgMeasure.setAttribute("aria-hidden","true");
+   msgMeasure.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;margin:0;padding:0;white-space:pre-wrap;overflow-wrap:anywhere";
+   document.body.appendChild(msgMeasure);
+  }
+  const cs=getComputedStyle(src);
+  msgMeasure.style.width=src.clientWidth+"px";
+  msgMeasure.style.fontFamily=cs.fontFamily;
+  msgMeasure.style.fontSize=cs.fontSize;
+  msgMeasure.style.fontWeight=cs.fontWeight;
+  msgMeasure.style.lineHeight=cs.lineHeight;
+  msgMeasure.style.letterSpacing=cs.letterSpacing;
+  msgMeasure.textContent=text;
+  const h=msgMeasure.scrollHeight;
+  if(h)return Math.max(1,Math.ceil((h-1)/msgLineHeightPx(cs)));
+ }
+ const per=window.innerHeight<=500?Math.max(24,Math.floor((window.innerWidth-40)/16))
+  :window.innerWidth<=700?Math.max(16,Math.floor((window.innerWidth-40)/18)):44;
+ return text.split("\n").reduce((sum,line)=>{
+  let w=0;
+  for(const ch of line)w+=ch.charCodeAt(0)<128||(ch>="｡"&&ch<="ﾟ")?0.5:1;
+  return sum+Math.max(1,Math.ceil(w/per));
+ },0);
+}
+function fitMsgCut(text,cap){
+ let lo=1,hi=text.length,best=1;
+ while(lo<=hi){
+  const mid=(lo+hi)>>1;
+  if(msgVisualLines(text.slice(0,mid))<=cap){best=mid;lo=mid+1;}
+  else hi=mid-1;
+ }
+ let cut=best;
+ const head=text.slice(0,cut);
+ const clause=Math.max(head.lastIndexOf("、"),head.lastIndexOf(" "),head.lastIndexOf("　"));
+ if(clause>=Math.floor(cut*0.55)&&clause>0)cut=clause+1;
+ while(cut>1&&"ﾞﾟゃゅょっぁぃぅぇぉャュョッァィゥェォー、。｡？！」』）】".includes(text[cut]))cut--;
+ if(cut>1&&text[cut-1]==="…"&&text[cut]==="…")cut--;
+ return Math.max(1,cut);
+}
+/* 句点改行で増えた行数が枠に入り切らない時は、文の切れ目でページ送りにする。
+   一文自体が長い時だけ、その文の中で折り返して次ページへ送る。 */
+function splitMsgPages(text){
+ const cap=msgLineCapacity();
+ if(msgVisualLines(text)<=cap)return[text];
+ const pages=[];let cur="";
+ for(const unit of text.split("\n")){
+  const joined=cur?cur+"\n"+unit:unit;
+  if(msgVisualLines(joined)<=cap){cur=joined;continue;}
+  if(cur){pages.push(cur);cur="";}
+  if(msgVisualLines(unit)<=cap){cur=unit;continue;}
+  let rest=unit;
+  while(msgVisualLines(rest)>cap){
+   const cut=fitMsgCut(rest,cap);
+   pages.push(rest.slice(0,cut).replace(/[ 　]+$/,""));
+   rest=rest.slice(cut).replace(/^[ 　]+/,"");
+  }
+  cur=rest;
+ }
+ if(cur)pages.push(cur);
+ return pages.length?pages:[text];
+}
 function say(lines,after){
  $("cmdList").innerHTML="";menuItems=[];
  queue=lines.map(x=>typeof x==="string"?L("utsuro",x):x);
@@ -187,7 +327,10 @@ function showNext(){
  const line=queue.shift();
  $("msgName").textContent=NAMES[line.who]||"";
  $("msgName").style.color=COLORS[line.who]||"#ffe66d";
- curText=line.text;typing=true;$("msgNext").style.display="none";
+ const pages=splitMsgPages(formatMsgText(line.text));
+ curText=pages[0]||"";
+ if(pages.length>1)queue.unshift(...pages.slice(1).map(t=>L(line.who,t)));
+ typing=true;$("msgNext").style.display="none";
  showChara(line.who);
  let i=0;$("msgText").textContent="";
  clearInterval(typeTimer);
@@ -241,7 +384,7 @@ function saveMenu(){
  if(slots.some(e=>e))items.push({label:"セーブデータを消す",fn:deleteMenu});
  subMenu("セーブ",items);
  $("msgName").textContent="";$("msgName").style.color="#aab";
- $("msgText").textContent="捜査手帳に記録する場所を選んでください。"+(slots.some(e=>e)?"\n"+slots.map((e,i)=>"スロット"+(i+1)+"："+entryInfo(e)).join("\n"):"");
+ $("msgText").textContent=formatMsgText("捜査手帳に記録する場所を選んでください。")+(slots.some(e=>e)?"\n"+slots.map((e,i)=>"スロット"+(i+1)+"："+entryInfo(e)).join("\n"):"");
  $("msgNext").style.display="none";
 }
 function doSaveSlot(i){
@@ -266,9 +409,9 @@ function quitMenu(){
   {label:"はい、タイトルに戻る",fn:doQuit},
   {label:"いいえ",fn:mainMenu}],mainMenu);
  $("msgName").textContent="うつろ";$("msgName").style.color=COLORS.utsuro;
- $("msgText").textContent="捜査をやめてタイトルに戻りますか、ごしゅ？\n"+((hasProgress(S)||hasProgress(loadSave()))
+ $("msgText").textContent=formatMsgText("捜査をやめてタイトルに戻りますか、ごしゅ？\n"+((hasProgress(S)||hasProgress(loadSave()))
   ?"オートセーブは残るので、「つづきから」で再開できます。"
-  :"まだ捜査の記録はありません。");
+  :"まだ捜査の記録はありません。"));
  $("msgNext").style.display="none";
 }
 function doQuit(){
@@ -413,7 +556,7 @@ function setLoc(loc){S.loc=loc;$("locName").textContent=LOCS[loc].name;try{drawS
 /* ---------- しらべろ ---------- */
 function examineMenu(){
  const t={
- room:[["本棚の上","shelf"],["モニター","monitor"],["マイクアーム","mic"],["グリーンバックの裏","green"],["本棚の本","books"],["ドアの近く","door"],["机の引き出し","drawer"],["椅子","chair"]],
+ room:[["本棚の上","shelf"],["モニター","monitor"],["マイクアーム","mic"],["グリーンバックの裏","green"],["本棚の本","books"],["ドアの近く","door"],["机の引き出し","drawer"],["衣装棚","wardrobe"],["椅子","chair"]],
  corridor:[["うつろの部屋のドア","cdoor"],["防犯カメラ","ccam"],["花束の置き場所","cflower"],["床の足跡","cfoot"],["窓","cwin"]],
  shop:[["商品棚","goods"],["注文伝票","slip"],["カエルのぬいぐるみ","shopfrog"],["店の奥","shopback"]],
  maid:[["洗濯台帳","ledger"],["勤務表・巡回記録","roster"],["裁縫道具の棚","sew"],["メイド服の棚","uniform"],["お茶の用意","tea"],["時計","clock"]],
@@ -445,14 +588,14 @@ function examine(id){
    "配信が終わった後も、誰か部屋にいたってことですか……？ わたくしは寝てましたけど……。"]);}
   else if(S.ev.camera&&!f.thread)say(["アーカイブの最後が気になります。でも、その前に机の引き出しも見ておきたいです、ごしゅ。"]);
   else say(["モニターは3画面とも真っ暗です。記念配信の準備画面が映るはずだったのに……。"]);break;
- case "mic":say(["マイクアームの位置、昨夜と違います。配信後に誰か動かしたみたいです。",
+ case "mic":f.mic=true;say(["マイクアームの位置、昨夜と違います。配信後に誰か動かしたみたいです。",
   "あ、でも触らないでくださいね。わたくしの宝物ですから。"]);break;
  case "green":
   if(!f.green){f.green=true;say([L("narr","グリーンバックの裏に、小さな足跡とプリンの空き容器が落ちている。"),
    "この足跡……ミニうつろですね。大量にいるあの子たちです。",
    L("narr","プリンの容器は、きれいに舐め尽くされている。")]);}
   else say(["小さな足跡とプリンの容器。ミニうつろの仕業っぽいですけど、ごしゅぬいとは関係あるんでしょうか。"]);break;
- case "books":say([L("narr","本棚の裁縫の本が1冊、少しだけ飛び出している。最近開かれたようだ。"),
+ case "books":f.books=true;say([L("narr","本棚の裁縫の本が1冊、少しだけ飛び出している。最近開かれたようだ。"),
   "裁縫の本……？ わたくし、最近読んだ覚えは無いんですけど。"]);break;
  case "door":
   if(!f.flower){f.flower=true;say([L("narr","ドアの近くに、花束と記念配信の台本が置いてある。"),
@@ -465,6 +608,10 @@ function examine(id){
    "金色の糸……？ わたくし、何か縫いましたっけ……。",
    L("narr","証拠「金色の糸」を手帳に記録した。")]);}
   else say(["机の引き出しは、わたくしの私物ですよ、ごしゅ。……今はまだ、開ける理由が無いですよね？"]);break;
+ case "wardrobe":
+  if(!f.wardrobe){f.wardrobe=true;say([L("narr","衣装棚には配信で使う衣装が並んでいる。奥には、制服のような服と髪飾りもあった。"),
+   f.wabiGold?"制服のような服……。配信の衣装ですけど、最近着た覚えはありません。髪飾りも、こんな場所に置きましたっけ……。":"制服のような服と髪飾りです。配信の衣装で、最近は着てませんけど……。"]);}
+  else say([f.wabiGold?"制服のような服、やっぱりここにあります。でも、着た覚えが無いんです……。":"衣装棚です。配信の衣装が並んでいます。"]);break;
  case "chair":say(["椅子に座ってみますか？ ……ごしゅが座ると、王冠だけ見えますね。かわいいです。"]);break;
  case "cdoor":say([L("narr","うつろの部屋のドア。鍵はかかっていた。窓も閉まっていたという。"),
   "密室、ってやつですね。ごしゅ、わくわくしてませんか？"]);break;
@@ -489,23 +636,21 @@ function examine(id){
   else say(["洗濯台帳は完璧です。メイド長、すごいです。"]);break;
  case "roster":
   if(!S.ev.patrol){gainEv("patrol");f.roster=true;say([L("narr","巡回記録。深夜2時40分、メイド長が廊下を巡回している。"),
-   L("maidcho","うつろさんの部屋に明かりがついていました。声をかけるとドアが少し開き、「きれいにして差し上げますわ」と、普段と違うお嬢様口調の返事がありました。"),
-   L("maidcho","髪は金髪で、制服のような服に着替え、髪型も変えていました。繰言かたるお嬢様の姿です。"),
-   L("maidcho","休息を妨げないのが最適と判断し、そのまま巡回を続けました。"),
-   (f.swapHeard?"金髪に制服……？ わたくし、そんな格好をした覚えはありません……。メイド長のお話の通りなんでしょうか……。":"金髪に制服……？ わたくし、そんな格好をした覚えはありません……。繰言かたるお嬢様って、誰ですか……？"),
+   L("maidcho","うつろさんの部屋に明かりがついていました。声をかけるとドアが少し開き、顔を出したのはうつろさん本人でした。"),
+   L("maidcho","ただし髪は金髪で、制服のような服に着替え、髪型も変えていました。言い方も普段と違うお嬢様口調で、「きれいにして差し上げますわ」と返事がありました。"),
+   L("maidcho","配信の衣装合わせかと思い、「明日もあります。ほどほどにして休んでください」とだけ伝えて巡回を続けました。私生活まで管理するものではありませんから。"),
+   "わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。ワビスケの言ってた金髪のお嬢様と、同じ格好ですよね……？",
    L("narr","証拠「メイド長の巡回証言」を手帳に記録した。")]);}
   else say(["巡回記録は分単位で完璧です。深夜2時40分……。"]);break;
  case "sew":
-  if(!f.sew){f.sew=true;f.swapHeard=true;say([L("narr","裁縫道具の棚。小さな飾りの縫い方の見本が並んでいる。"),
+  if(!f.sew){f.sew=true;say([L("narr","裁縫道具の棚。小さな飾りの縫い方の見本が並んでいる。"),
    L("maidcho","うつろさんには私が裁縫を教えました。王冠のような小さな飾りも練習しています。"),
-   L("maidcho","うつろさんは眠くなると、繰言かたるお嬢様の人格と入れ替わることがあります。うつろさん本人は入れ替わりに気付いていませんが、かたるお嬢様だけは認識しています。"),
-   L("maidcho","入れ替わった瞬間は髪の色だけが銀髪から金髪に変わるため、金髪にメイド服という姿になります。そこでお嬢様は制服のような服に着替え、髪型も変えます。"),
-   L("maidcho","元に戻る時は、基本的にかたるお嬢様の意志で戻れます。その前にメイド服へ着替え、髪型も戻してから、うつろに戻ります。"),
-   L("maidcho","交代時の申し送りも勤務表に入れてあります。問題ありません。"),
-   "えっ……？ わたくし、入れ替わって金髪になって、着替えて髪型まで変えてるんですか……？ 全然覚えてません……。"]); }
+   L("maidcho","うつろさんは手先が器用で、縫い目の間隔と結び目に癖があります。見れば分かります。"),
+   "王冠の飾り、練習しましたけど……。金色の糸で縫った覚えは無いんです。"]); }
   else say(["裁縫道具がきれいに並んでいます。メイド長の管理は完璧です。"]);break;
- case "uniform":f.swapHeard=true;say([L("narr","メイド服がきれいに並んでいる。端には、制服のような服と髪飾りも用意されている。"),
-  L("maidcho","予備は常に3着。不足はありません。制服のような服は、かたるお嬢様が入れ替わった後に着替えるためのものです。")]);break;
+ case "uniform":say([L("narr","メイド服がきれいに並んでいる。予備もきちんと揃っている。"),
+  L("maidcho","予備は常に3着。不足はありません。制服のような服は、ここには置いていません。"),
+  "ワビスケの言ってた制服のような服、ここには無いんですね……。じゃあ、どこから……？"]);break;
  case "tea":say([L("maidcho","お茶を用意しました。捜査の前に15分休憩です。"),
   "えっ、今ですか？ ……はい、メイド長。ごしゅの分もありますって。"]);break;
  case "clock":say([L("narr","時計は正確に時を刻んでいる。"),
@@ -567,7 +712,7 @@ function ask(id){
    L("kataru","あら、ごしゅ様。ごしゅぬいの王冠、きっとよく似合っておりますわ。"),
    L("narr","金髪はすぐに銀髪へ戻った。"),
    "……あれ？ わたくし、今何か言いましたか？ ごしゅ、どうしてそんな顔を……？"]); }
-  else if(evCount()>=4)say([(f.sew||f.swapHeard)?"証拠が揃ってきましたね、ごしゅ。……わたくし、犯人じゃありませんからね？ たぶん。かたるお嬢様って、本当にわたくしの中にいるんでしょうか……。":"証拠が揃ってきましたね、ごしゅ。……わたくし、犯人じゃありませんからね？ たぶん。金髪のお嬢様って、どんな方なんでしょうか……。"]);
+  else if(evCount()>=4)say(["証拠が揃ってきましたね、ごしゅ。……わたくし、犯人じゃありませんからね？ たぶん。繰言かたるお嬢様って、どんな方なんでしょうか……。"]);
   else say(["ごしゅ、わたくしは犯人じゃありませんからね？ ……たぶん。",hint()]);
  }
  if(id==="tomoko"){
@@ -585,10 +730,10 @@ function ask(id){
   if(!f.wabiGold){f.wabiGold=true;say([
    L("wabisuke","いらっしゃい、ごしゅはん。ごしゅぬい、高く買い取るで……言うてたんは冗談や。"),
    "ワビスケ、ごしゅぬいの手がかりを探してるんです。最近、変わったお客さん来ましたか？",
-   L("wabisuke","変わった客言うたら、数日前に金色の布と糸と綿を買うていった金髪のお嬢様やな。うつろはんによう似た顔立ちやったけど、別人や。制服みたいな服で髪型もきっちりしてて、お嬢様口調で「王冠にいたしますわ」言うてたで。"),
+   L("wabisuke","変わった客言うたら、数日前に金色の布と糸と綿を買うていった金髪のお嬢様やな。うつろはんによう似た顔立ちやったけど、別人や。制服みたいな服で髪型もきっちりしてて、お嬢様口調で「王冠にいたしますわ」言うてたで。名前は繰言かたる言うてたな。"),
    L("wabisuke","ついでに理事長はんも、カエルのぬいぐるみを大量に注文しはったで。"),
-   "わたくしに似た金髪のお嬢様……？ 心当たりありません……。理事長も……？"]); }
-  else say([L("wabisuke","金色の布と糸、ええもん売ったで。金髪のお嬢様は、王冠の材料や言うてたな。")]);
+   "繰言かたるお嬢様……？ わたくしに似た金髪のお嬢様なんて、心当たりありません……。理事長も……？"]); }
+  else say([L("wabisuke","金色の布と糸、ええもん売ったで。繰言かたる言うてた金髪のお嬢様は、王冠の材料や言うてたな。")]);
  }
  if(id==="mini"){
   if(!f.pudding){f.pudding=true;say([
@@ -662,14 +807,46 @@ function takeMenu(){
  subMenu("とれ",items);
 }
 function notebook(){
+ /* 証拠だけでなく、調べた・聞いた手がかりも「メモ」として残す。
+    既存のフラグから組み立てるので、古いセーブでもそのまま表示される。
+    証拠の必要数は表示しない（集めた分だけ出す）。 */
+ const f=F();
  const got=Object.keys(EV_NAMES).filter(k=>S.ev[k]).map(k=>"・"+EV_NAMES[k]);
- say([L("narr","捜査手帳。"+(got.length?"\n"+got.join("\n"):"\nまだ何も記録されていない。")),
-  evCount()>=5?"証拠が揃ってきました。……誰につきつけましょう、ごしゅ？":"まだ手がかりがありそうです、ごしゅ。"]);
+ const notes=[];
+ if(f.shelf)notes.push("・本棚の上の丸い跡");
+ if(f.monitor)notes.push("・PCは深夜3時過ぎまで起動");
+ if(f.mic)notes.push("・マイクアームの位置が違う");
+ if(f.green)notes.push(f.pudding?"・プリンはミニうつろの仕業":"・小さな足跡とプリンの容器");
+ if(f.books)notes.push("・裁縫の本が飛び出している");
+ if(f.flower)notes.push("・花束と台本（ドアの近く）");
+ if(f.wardrobe)notes.push("・衣装棚の制服のような服と髪飾り");
+ if(f.wabiGold)notes.push("・金色の材料を買った繰言かたる");
+ if(f.maidAsk)notes.push("・メイド長の洗濯・繕いの指示");
+ if(f.ledger)notes.push("・洗濯かごはメイド服とタオルだけ");
+ if(f.sew)notes.push("・うつろの裁縫はメイド長直伝");
+ if(f.directorConfess)notes.push("・理事長が早朝に花束と台本を置いた");
+ if(f.hall)notes.push("・トモコのホールの仕掛け");
+ if(f.appraise)notes.push("・金色の糸の縫い目はうつろの縫い方");
+ if(f.truth)notes.push("・かたるが洗って縫い直した");
+ const pages=[];
+ const chunk=(head,contHead,list,per,first)=>{
+  if(!list.length){if(first)pages.push(head+"\nまだ記録されていない。");return;}
+  for(let i=0;i<list.length;i+=per)
+   pages.push((i===0?head:contHead)+"\n"+list.slice(i,i+per).join("\n"));
+ };
+ if(!got.length&&!notes.length)pages.push("捜査手帳。\nまだ何も記録されていない。");
+ else{
+  /* スマホ横画面でも見切れないよう、1ページは見出し＋3行まで */
+  chunk("捜査手帳。【証拠】","【証拠】（つづき）",got,3,true);
+  chunk("【メモ】","【メモ】（つづき）",notes,3,false);
+ }
+ say(pages.map(p=>L("narr",p)).concat([
+  evCount()>=5?"証拠が揃ってきました。……誰につきつけましょう、ごしゅ？":"まだ手がかりがありそうです、ごしゅ。"]));
 }
 function take(id){
  const m={mic:"マイクアームは宝物だからダメです、ごしゅ。",
   cactus:"サボテンは痛いですよ、ごしゅ。",
-  trace:"跡は取れません。手帳に記録済みです。",
+  trace:F().shelf?"跡は取れません。手帳に記録済みです。":"跡は取れません。まず本棚の上を調べましょう、ごしゅ。",
   flower:"花束は明日の記念配信に飾りましょう。",
   cloth:L("wabisuke","金色の布は売りもんやで、ごしゅはん。"),
   frog:"この子じゃダメなんです。あの子じゃなきゃ。",
@@ -734,7 +911,7 @@ function chat(){
 }
 /* ---------- つきつけろ ---------- */
 function confrontMenu(){
- const people=[["うつろ","utsuro"],["かたるお嬢様","kataru"],["トモコ","tomoko"],["ワビスケ","wabisuke"],["ミニうつろ","mini"],["理事長","rijicho"],["メイド長","maidcho"]];
+ const people=[["うつろ","utsuro"],...((F().wabiGold||F().truth)?[["かたるお嬢様","kataru"]]:[]),["トモコ","tomoko"],["ワビスケ","wabisuke"],["ミニうつろ","mini"],["理事長","rijicho"],["メイド長","maidcho"]];
  subMenu("つきつけろ",people.map(([label,id])=>({label:label+"を犯人だと言う",fn:()=>confront(id)})));
 }
 function confront(id){
@@ -764,8 +941,9 @@ function confront(id){
    "深夜3時、部屋の中で起きて何かしていたのは……わたくし？ でも、髪の色も服も髪型も、言い方まで全部お嬢様みたいで……。",
    L("narr","うつろの銀髪が、ふっと金髪に変わった。変わったのは髪の色だけで、服はメイド服のままだ。背筋が伸び、口調がお嬢様のものになる。"),
    L("kataru","その通りですわ、ごしゅ様。深夜に目覚めていたのは、わたくし、繰言かたるでございます。"),
-   L("kataru","うつろは入れ替わりに気付いておりませんが、わたくしだけは認識しておりますの。少し席を外して、身なりを整えてまいりますわ。"),
+   L("kataru","うつろは入れ替わりに気付いておりませんが、わたくしだけは認識しておりますの。このことを知っておりましたのは、わたくしだけですわ。うつろにも、周りの方にも知らせておりませんでしたの。少し席を外して、身なりを整えてまいりますわ。"),
    L("narr","かたるお嬢様は一度席を外し、制服のような服に着替えて髪型も変えて戻ってきた。金髪のお嬢様の姿だ。"),
+   L("kataru","衣装棚の制服のような服に着替えて髪型を変えれば、別人として振る舞えますの。メイド長様の巡回の時も、うつろの衣装合わせだと思っていただけたようですわ。"),
    L("kataru","うつろが眠ってしまった後、ごしゅぬいのほっぺがほつれているのを見つけまして。洗って、縫い直して、小さな王冠まで縫い付けて差し上げましたの。"),
    L("kataru","洗濯かごのタオルの上に置いた後、メイド服に着替えて髪型も戻し、わたくしの意志でうつろへ戻りました。驚かせてしまって、ごめんなさいまし。悪気はございませんでしたのよ。"),
    L("kataru","では、うつろへお返しいたしますわ。"),
@@ -801,11 +979,13 @@ function ending(){
    L("kataru","よく似合っておりますわ、ごしゅ様。"),
    L("narr","金髪はすぐに銀髪へ戻った。"),
    "……あれ？ わたくし、今何か言いましたか？ かたるお嬢様、次からはメモを残してくださいね……。",
+  L("narr","見つかった知らせを聞いて、廊下からメイド長がやって来た。"),
   L("maidcho","うつろさん。私の指示の出し方が適切ではありませんでした。申し訳ありません。"),
   L("narr","メイド長は謝った直後、うつろの勤務表をその場で組み直し、配信後の休みを勝手に入れてしまった。"),
   "えっ、あの、メイド長……？",
   L("maidcho","決定です。休んでください。王冠の角度も直しておきました。お茶をどうぞ。"),
   "は、はい、メイド長……！",
+  L("narr","理事長やトモコたちも、見つかった知らせを聞いて集まってきた。"),
   L("rijicho","わたくしめの合鍵の件は、どうかご内密に……。深くお詫び申し上げます。"),
   "理事長も、サプライズありがとうございました。花束、嬉しかったです。",
   L("tomoko","じゃあ、うつろちゃん。記念配信を始めましょ。紙吹雪の準備はできてるわよ。"),
