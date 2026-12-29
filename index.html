@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>氷室うつろ推理劇場 ～消えたご主人様～</title>
 <meta name="description" content="誰も死なない推理アドベンチャー。消えたごしゅぬいを探せ！">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:#05070f;color:#fff;font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overscroll-behavior:none}
+button{font-family:inherit}
+html,body{margin:0;padding:0;background:#05070f;color:#fff;font-family:"DotGothic16","Hiragino Maru Gothic ProN","M PLUS Rounded 1c","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overscroll-behavior:none}
 body{min-height:100dvh;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #wrap{position:relative;width:min(980px,100vw);height:min(650px,100dvh);padding:8px}
 #screen{height:100%;border:4px double #fff;padding:12px;display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1.5fr 1fr;gap:12px;background:#000}
@@ -29,24 +33,24 @@ button.cmd:active{background:#1d4a9e}
 #msgText{white-space:pre-wrap}
 #msgNext{position:absolute;right:14px;bottom:8px;color:#ffe66d;animation:blink 1s steps(2) infinite;display:none}
 @keyframes blink{50%{opacity:0}}
-.overlay{position:absolute;inset:8px;background:#020414;border:4px double #fff;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px}
-.overlay h1{margin:0;font-size:clamp(24px,5.2vw,44px);line-height:1.35;color:#ffe66d;text-shadow:3px 3px 0 #7a2b00;letter-spacing:2px}
-.overlay .sub{color:#9fd8ff;font-size:clamp(14px,2.6vw,20px);letter-spacing:2px}
-.overlay p{margin:0;line-height:1.8;font-size:clamp(14px,2.6vw,18px)}
-.bigBtn{background:#12306e;color:#fff;border:3px solid #fff;font-family:inherit;font-size:20px;padding:12px 34px;cursor:pointer;letter-spacing:2px;box-shadow:4px 4px 0 #000}
-.bigBtn.sel,.bigBtn:hover{background:#1d4a9e;color:#ffe66d}
-.bigBtn:active{background:#2a63c8;color:#ffe66d;transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.overlay{position:absolute;inset:8px;background:radial-gradient(circle at 84% 14%,rgba(255,246,175,.98) 0 40px,rgba(255,246,175,0) 82px),radial-gradient(ellipse at 16% 17%,rgba(255,255,255,.78) 0 52px,rgba(255,255,255,0) 96px),radial-gradient(ellipse at 76% 82%,rgba(255,255,255,.58) 0 64px,rgba(255,255,255,0) 116px),linear-gradient(180deg,#a9dcff 0%,#d9efff 38%,#ffe0ec 72%,#fff0c9 100%);color:#26365f;border:4px double #315b8f;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:14px}
+.overlay h1{margin:0;font-size:clamp(24px,5.2vw,44px);line-height:1.35;color:#74365f;text-shadow:2px 2px 0 #fff,4px 4px 0 rgba(255,209,102,.85);letter-spacing:2px}
+.overlay .sub{color:#27618f;font-size:clamp(14px,2.6vw,20px);font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
+.overlay p{margin:0;line-height:1.8;font-size:clamp(14px,2.6vw,18px);color:#34415e;text-shadow:1px 1px 0 rgba(255,255,255,.65)}
+.bigBtn{background:rgba(255,255,255,.9);color:#24466f;border:3px solid #315b8f;font-family:inherit;font-size:20px;padding:12px 34px;cursor:pointer;letter-spacing:2px;box-shadow:4px 4px 0 rgba(49,91,143,.45)}
+.bigBtn.sel,.bigBtn:hover{background:#ffe58a;color:#6b3557}
+.bigBtn:active{background:#ffd166;color:#6b3557;transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(49,91,143,.45)}
 .overlay{cursor:pointer;overflow-y:auto}
 .hidden{display:none!important}
 .slotList{display:flex;flex-direction:column;gap:10px;width:min(560px,92%)}
 .slotRow{display:flex;gap:8px;align-items:stretch}
-.slotBtn{flex:1;background:#12306e;color:#fff;border:3px solid #fff;font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;letter-spacing:1px;text-align:left;line-height:1.5;box-shadow:4px 4px 0 #000}
-.slotBtn .info{display:block;color:#9fd8ff;font-size:13px}
-.slotBtn.sel,.slotBtn:hover{background:#1d4a9e;color:#ffe66d}
-.slotBtn:disabled{background:#222;color:#778;cursor:default;box-shadow:none}
-.delBtn{background:#3a1020;color:#ffb3b3;border:3px solid #fff;font-family:inherit;font-size:14px;padding:10px 12px;cursor:pointer;letter-spacing:1px;box-shadow:4px 4px 0 #000}
-.delBtn.sel,.delBtn:hover{background:#6e1230;color:#fff}
-.delBtn.armed{background:#a81c1c;color:#fff}
+.slotBtn{flex:1;background:rgba(255,255,255,.9);color:#24466f;border:3px solid #315b8f;font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;letter-spacing:1px;text-align:left;line-height:1.5;box-shadow:4px 4px 0 rgba(49,91,143,.4)}
+.slotBtn .info{display:block;color:#4f7396;font-size:13px}
+.slotBtn.sel,.slotBtn:hover{background:#ffe58a;color:#6b3557}
+.slotBtn:disabled{background:rgba(255,255,255,.48);color:#7a8798;border-color:#9db4c9;cursor:default;box-shadow:none}
+.delBtn{background:#fff0f3;color:#9b2c4a;border:3px solid #b65b78;font-family:inherit;font-size:14px;padding:10px 12px;cursor:pointer;letter-spacing:1px;box-shadow:4px 4px 0 rgba(155,44,74,.32)}
+.delBtn.sel,.delBtn:hover{background:#ffd6e0;color:#7c1d3a}
+.delBtn.armed{background:#c92a42;color:#fff}
 @media (max-width:700px) and (orientation:portrait){
  #wrap{padding:4px;height:100dvh}
  #screen{grid-template-columns:1fr;grid-template-rows:34dvh auto 1fr;gap:8px;padding:8px}
@@ -87,8 +91,8 @@ button.cmd:active{background:#1d4a9e}
   <button type="button" class="bigBtn" id="startBtn">捜査開始</button>
   <button type="button" class="bigBtn hidden" id="contBtn">つづきから（オートセーブ）</button>
   <button type="button" class="bigBtn" id="loadBtn">ロード（セーブデータ）</button>
-  <p style="color:#8aa;font-size:13px">タップ／クリック・矢印キー＋Enter・ゲームパッド対応</p>
-   <noscript><p style="color:#ff9d9d">JavaScriptが無効だと捜査を開始できません。ブラウザでこのファイルを開いてください。</p></noscript>
+  <p style="color:#5f7694;font-size:13px">タップ／クリック・矢印キー＋Enter・ゲームパッド対応</p>
+   <noscript><p style="color:#b42318">JavaScriptが無効だと捜査を開始できません。ブラウザでこのファイルを開いてください。</p></noscript>
  </div>
  <div class="overlay hidden" id="loadOv" style="cursor:default">
   <h1 style="font-size:clamp(20px,4vw,32px)">セーブデータ</h1>
@@ -336,14 +340,14 @@ function drawScene(loc){
  ctx.clearRect(0,0,480,320);
  if(loc==="room"){drawRoom();return;}
  if(loc==="corridor"){sceneBase("#d9c9a8","#8a6a48");win(330,36,110,110);door(52,66,84,166,"#7a4a2e");door(196,66,84,166,"#7a4a2e");
-  R(56,52,76,12,"#fff");ctx.fillStyle="#333";ctx.font="11px sans-serif";ctx.fillText("うつろの部屋",62,62);
+  R(56,52,76,12,"#fff");ctx.fillStyle="#333";ctx.font="12px DotGothic16, sans-serif";ctx.fillText("うつろの部屋",62,62);
   R(392,20,26,16,"#222");R(400,36,10,10,"#c94f4f");R(120,196,54,26,"#e8e3d5");R(128,188,38,12,"#f2a7c3");
   for(let i=0;i<5;i++){R(150+i*34,262+(i%2)*16,12,5,"rgba(60,40,20,.55)");} }
  if(loc==="shop"){sceneBase("#f0d9a0","#9a7648");for(let i=0;i<8;i++)R(i*60,26,60,34,i%2?"#c94f4f":"#fff");
   R(30,120,420,14,"#7a5230");shelf(40,108,180,1);shelf(260,108,180,1);
   R(60,196,360,20,"#8a5f36");R(60,216,360,54,"#6e4a28");
   for(let i=0;i<6;i++)frogPlush(84+i*58,176,1,false);
-  R(196,64,88,40,"#fff3c8");ctx.fillStyle="#7a2b00";ctx.font="bold 26px sans-serif";ctx.fillText("商",226,94);}
+  R(196,64,88,40,"#fff3c8");ctx.fillStyle="#7a2b00";ctx.font="26px DotGothic16, sans-serif";ctx.fillText("商",226,94);}
  if(loc==="maid"){sceneBase("#cfd8c8","#7a6a52");win(36,34,100,104);shelf(330,92,120,2);
   R(150,178,180,14,"#7a5230");R(166,192,14,52,"#5e3f22");R(300,192,14,52,"#5e3f22");
   R(196,152,34,26,"#fff");R(252,158,22,18,"#e8e3d5");R(282,158,22,18,"#e8e3d5");
@@ -356,7 +360,7 @@ function drawScene(loc){
   R(206,196,66,12,"#fff");R(214,190,50,8,"#f2a7c3");}
  if(loc==="hall"){R(0,0,480,320,"#2a1a3e");for(let i=0;i<10;i++)R(i*48,0,26,190,i%2?"#8e2434":"#a82c40");
   R(0,190,480,130,"#6e4a28");for(let i=0;i<12;i++)R(i*44-16,190,3,130,"rgba(0,0,0,.25)");
-  R(90,44,300,44,"#fff3c8");ctx.fillStyle="#c94f4f";ctx.font="bold 24px sans-serif";ctx.fillText("記念配信",196,74);
+  R(90,44,300,44,"#fff3c8");ctx.fillStyle="#c94f4f";ctx.font="24px DotGothic16, sans-serif";ctx.fillText("記念配信",196,74);
   for(let i=0;i<26;i++){const cols=["#ffe66d","#ff9fd0","#9fd8ff","#b6ff9f"];R(30+((i*67)%420),100+((i*41)%90),7,4,cols[i%4]);}
   for(let r=0;r<3;r++)for(let i=0;i<6-r;i++)frogPlush(330+i*30+r*14,238-r*26,1,false);
   R(56,214,90,56,"#3c4654");R(66,224,70,10,"#9fd8ff");}
