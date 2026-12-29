@@ -226,7 +226,7 @@ function mainMenu(){
   {label:"しらべろ",fn:examineMenu},{label:"きけ",fn:askMenu},
   {label:"いどうしろ",fn:moveMenu},{label:"とれ",fn:takeMenu},
   {label:"なにか いえ",fn:chat},{label:"つきつけろ",fn:confrontMenu},
-  {label:"セーブ",fn:saveMenu}]);
+  {label:"セーブ",fn:saveMenu},{label:"そうさやめる",fn:quitMenu}]);
 }
 function subMenu(title,items){renderMenu(title,[...items,{label:"もどる",fn:mainMenu}],mainMenu);}
 /* ---------- セーブ（手動スロット） ---------- */
@@ -259,6 +259,30 @@ function deleteMenu(){
    {label:"いいえ",fn:deleteMenu}],deleteMenu);
  }}:null).filter(Boolean);
  subMenu("セーブデータを消す",items);
+}
+/* ---------- そうさやめる（終了） ---------- */
+function quitMenu(){
+ renderMenu("そうさやめますか？",[
+  {label:"はい、タイトルに戻る",fn:doQuit},
+  {label:"いいえ",fn:mainMenu}],mainMenu);
+ $("msgName").textContent="うつろ";$("msgName").style.color=COLORS.utsuro;
+ $("msgText").textContent="捜査をやめてタイトルに戻りますか、ごしゅ？\n"+((hasProgress(S)||hasProgress(loadSave()))
+  ?"オートセーブは残るので、「つづきから」で再開できます。"
+  :"まだ捜査の記録はありません。");
+ $("msgNext").style.display="none";
+}
+function doQuit(){
+ /* 進行がある時は今の状態をオートセーブに残す（スロットは消えない）。
+    進行が無い新規開始直後は、前のオートセーブを上書きしない。 */
+ try{if(S&&!S.cleared&&hasProgress(S)){
+  localStorage.setItem(AUTO_KEY,JSON.stringify({state:S,savedAt:Date.now()}));
+  autoBaseline=coreOf(S);}}catch(e){}
+ started=false;
+ clearInterval(typeTimer);typing=false;queue=[];afterQueue=null;menuItems=[];menuBack=null;
+ $("cmdList").innerHTML="";$("msgNext").style.display="none";
+ $("endOv").classList.add("hidden");$("loadOv").classList.add("hidden");
+ $("titleOv").classList.remove("hidden");
+ refreshTitle();
 }
 /* ---------- 背景ドット絵 ---------- */
 const cv=$("bg");let ctx=null;try{ctx=cv.getContext("2d");}catch(e){ctx=null;}
