@@ -66,7 +66,7 @@ button.cmd:active{background:#1d4a9e}
 #creditOv{cursor:default;gap:clamp(4px,1.4dvh,10px)}
 #creditList{text-align:left;font-size:clamp(11px,min(2.4vw,3.4dvh),15px);line-height:1.55;color:#eef3ff;background:rgba(10,16,38,.72);border:2px solid rgba(159,196,238,.55);padding:8px 14px;max-width:96%;max-height:72dvh;overflow-y:auto}
 #creditList b{color:#ffd9e8}
-#staffOv{background:#05070f;color:#fff;border-color:#fff;cursor:pointer;overflow:hidden;padding:0;gap:0;z-index:20;opacity:1;transition:opacity .9s ease}
+#staffOv{background:#05070f;color:#fff;border-color:#fff;cursor:pointer;overflow:hidden;padding:0;gap:0;z-index:20;opacity:1;transition:opacity 2s ease}
 #staffOv.fading{opacity:0;pointer-events:none}
 #staffOv.fadingFast{transition-duration:.45s}
 #staffRoll{position:absolute;left:0;right:0;top:100%;padding:0 18px;text-align:center;font-size:clamp(15px,min(3.4vw,3.6dvh),20px);line-height:1.9;letter-spacing:1px;will-change:transform;transition:opacity .45s ease}
@@ -1278,7 +1278,7 @@ function finishStaffRoll(skipped){
  clearTimeout(staffRollTimer);staffRollTimer=null;
  const ov=$("staffOv");
  /* 「おしまい」で入力を受けたら、次の画面を下に出してから
-    スタッフロールの画面を0.9秒のフェードで切り替える。 */
+    スタッフロールの画面を2秒のゆっくりしたフェードで切り替える。 */
  if(staffRollPreview){
   /* 試し表示はセーブ・進行に触れず、タイトルへ戻る */
   started=false;
@@ -1296,7 +1296,7 @@ function finishStaffRoll(skipped){
   const end=$("staffEnd");end.classList.remove("show");end.setAttribute("aria-hidden","true");
   $("staffSkip").style.display="";
   ov.classList.add("hidden");ov.classList.remove("fading","fadingFast");
- },skipped?450:900);
+ },skipped?450:2000);
 }
 function showStaffEnd(){
  if(!staffRollOpen()||staffRollFading||staffRollEnded)return;
