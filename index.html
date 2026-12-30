@@ -59,6 +59,10 @@ button.cmd:active{background:#1d4a9e}
 #soundPanel button{background:rgba(18,28,58,.9);color:#f2f6ff;border:2px solid #9fc4ee;font-family:inherit;font-size:12px;padding:2px 8px;cursor:pointer}
 #soundPanel button.off{background:rgba(70,80,110,.75);color:#aebbd6}
 #soundPanel input[type=range]{width:76px;accent-color:#ffd166}
+#soundPanel label{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;border:2px solid transparent}
+#soundPanel button.sel,#soundPanel label.sel{background:#ffe58a;color:#6b3557;border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,229,138,.55)}
+#soundPanel input[type=range].sel{outline:3px solid #6b3557;outline-offset:2px}
+#soundPanel button:focus-visible,#soundPanel input[type=range]:focus-visible{outline:3px solid #ffe58a;outline-offset:2px}
 #creditOv{cursor:default;gap:clamp(4px,1.4dvh,10px)}
 #creditList{text-align:left;font-size:clamp(11px,min(2.4vw,3.4dvh),15px);line-height:1.55;color:#eef3ff;background:rgba(10,16,38,.72);border:2px solid rgba(159,196,238,.55);padding:8px 14px;max-width:96%;max-height:72dvh;overflow-y:auto}
 #creditList b{color:#ffd9e8}
@@ -161,7 +165,7 @@ if(v.bgmOn===false){a.removeAttribute("autoplay");a.pause();}}catch(e){}})();
    <button type="button" id="seToggle">効果音 ON</button>
    <label>効果音音量 <input type="range" id="seVol" min="0" max="100" value="70"></label>
   </div>
-  <p style="color:#c7d7f5;font-size:13px">タップ／クリック・矢印キー＋Enter・ゲームパッド対応</p>
+  <p style="color:#c7d7f5;font-size:13px">タップ／クリック・矢印キー・ゲームパッド対応（音量は左右）</p>
    <noscript><p style="color:#b42318">JavaScriptが無効だと捜査を開始できません。ブラウザでこのファイルを開いてください。</p></noscript>
  </div>
  <div class="overlay hidden" id="loadOv" style="cursor:default">
@@ -1412,10 +1416,19 @@ function ovButtons(){
   :!$("titleOv").classList.contains("hidden")?$("titleOv")
   :!$("endOv").classList.contains("hidden")?$("endOv"):null;
  if(!ov)return[];
- return[...ov.querySelectorAll("button")].filter(b=>!b.classList.contains("hidden")&&!b.disabled);
+ return[...ov.querySelectorAll("button,input[type=range]")].filter(b=>!b.classList.contains("hidden")&&!b.disabled);
 }
 function paintOv(){const bs=ovButtons();if(ovSel>=bs.length)ovSel=Math.max(0,bs.length-1);
- bs.forEach((b,i)=>b.classList.toggle("sel",i===ovSel));}
+ bs.forEach((b,i)=>{const on=i===ovSel;b.classList.toggle("sel",on);
+  const lab=b.closest?b.closest("label"):null;if(lab)lab.classList.toggle("sel",on);});}
+function ovCurrent(){return ovButtons()[ovSel]||null;}
+function isVolSlider(el){return !!el&&el.tagName==="INPUT"&&el.type==="range";}
+function adjustOvVolume(d){const el=ovCurrent();if(!isVolSlider(el))return false;
+ const cur=Number(el.value)||0,next=Math.max(0,Math.min(100,cur+d*5));
+ if(next!==cur){el.value=next;el.dispatchEvent(new Event("input",{bubbles:true}));playSe("cursor");}
+ return true;}
+function activateOv(){const b=ovCurrent();if(!b)return;
+ if(isVolSlider(b)){playSe("cursor");return;}b.click();}
 function moveOv(d){const bs=ovButtons();if(!bs.length)return;
  ovSel=(ovSel+d+bs.length)%bs.length;paintOv();playSe("cursor");}
 function refreshTitle(){
@@ -1501,13 +1514,15 @@ document.addEventListener("keydown",e=>{
  if(!$("loadOv").classList.contains("hidden")){
   if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();moveOv(1);}
   else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();moveOv(-1);}
-  else if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=ovButtons()[ovSel];if(b)b.click();}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();activateOv();}
   else if(e.key==="x"||e.key==="X"||e.key==="Escape"){e.preventDefault();closeLoad();}
   return;}
  if(!$("titleOv").classList.contains("hidden")){
-  if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();moveOv(1);}
-  else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();moveOv(-1);}
-  else if(e.key==="Enter"||e.key===" "){e.preventDefault();const b=ovButtons()[ovSel];if(b)b.click();}
+  if(e.key==="ArrowDown"){e.preventDefault();moveOv(1);}
+  else if(e.key==="ArrowUp"){e.preventDefault();moveOv(-1);}
+  else if(e.key==="ArrowRight"){e.preventDefault();if(!adjustOvVolume(1))moveOv(1);}
+  else if(e.key==="ArrowLeft"){e.preventDefault();if(!adjustOvVolume(-1))moveOv(-1);}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();activateOv();}
   return;}
  if(!$("endOv").classList.contains("hidden")){
   if((e.key==="Enter"||e.key===" ")&&!e.repeat){e.preventDefault();requestStart(false);}return;}
@@ -1518,7 +1533,7 @@ document.addEventListener("keydown",e=>{
   if(typing||queue.length||$("msgNext").style.display==="block")advance();else choose();}
  else if(e.key==="x"||e.key==="X"||e.key==="Backspace"){e.preventDefault();if(menuBack)menuBack();}
 });
-let padPrev=[],padAxisAt=0;
+let padPrev=[],padAxisAt=0,padDirPrev="0,0";
 function padLoop(ts){
  let gp=null;try{gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;}catch(e){gp=null;}
  if(gp){
@@ -1530,7 +1545,7 @@ function padLoop(ts){
   const titleOpen=loadOpen||creditOpen||rollOpen||!$("titleOv").classList.contains("hidden")||!$("endOv").classList.contains("hidden");
   if(rollOpen&&(press(0)||press(1)||press(9))){unlockAudio();skipStaffRoll();}
   else if(press(0)||press(9)){unlockAudio();
-   if(loadOpen||creditOpen||!$("titleOv").classList.contains("hidden")){const b=ovButtons()[ovSel];if(b)b.click();}
+   if(loadOpen||creditOpen||!$("titleOv").classList.contains("hidden")){activateOv();}
    else if(titleOpen){requestStart(false);}
    else if(typing||queue.length||$("msgNext").style.display==="block")advance();
    else choose();
@@ -1538,13 +1553,21 @@ function padLoop(ts){
   if(press(1)&&creditOpen)closeCredit();
   else if(press(1)&&loadOpen)closeLoad();
   else if(press(1)&&menuBack&&!titleOpen)menuBack();
-  if(press(12)||press(14)){if(titleOpen)moveOv(-1);else moveSel(-1);}
-  if(press(13)||press(15)){if(titleOpen)moveOv(1);else moveSel(1);}
   const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
-  if(ts-padAxisAt>220){
-   if(ay>0.6||ax>0.6){if(titleOpen)moveOv(1);else moveSel(1);padAxisAt=ts;}
-   else if(ay<-0.6||ax<-0.6){if(titleOpen)moveOv(-1);else moveSel(-1);padAxisAt=ts;}
+  let dx=0,dy=0;
+  if(b[14]||ax<-0.6)dx=-1;else if(b[15]||ax>0.6)dx=1;
+  if(b[12]||ay<-0.6)dy=-1;else if(b[13]||ay>0.6)dy=1;
+  const dirKey=dx+","+dy;
+  if(dirKey!=="0,0"&&(dirKey!==padDirPrev||ts-padAxisAt>200)){
+   unlockAudio();
+   if(dy!==0){if(titleOpen&&!rollOpen)moveOv(dy);else if(!titleOpen)moveSel(dy);}
+   else if(dx!==0){
+    if(titleOpen&&!rollOpen){if(!adjustOvVolume(dx))moveOv(dx);}
+    else if(!titleOpen)moveSel(dx);
+   }
+   padAxisAt=ts;
   }
+  padDirPrev=dirKey;
   padPrev=b;
  }
  requestAnimationFrame(padLoop);
