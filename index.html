@@ -16,6 +16,7 @@
 <meta name="twitter:image" content="https://kotatutomikan001-cpu.github.io/suiri/ogp.jpg">
 <link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="preload" href="bgm/title.mp3" as="audio" type="audio/mpeg">
 <meta name="apple-mobile-web-app-title" content="うつろ推理劇場">
 <meta name="theme-color" content="#a9dcff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,6 +117,14 @@ button.cmd:active{background:#1d4a9e}
 </style>
 </head>
 <body>
+<!-- PCで開いた時点からタイトル曲が鳴るよう、HTML側で先読みと自動再生を指定する。
+     保存済みの音量・ON/OFFは、鳴り出す前にここで反映する -->
+<audio id="titleBgm" src="bgm/title.mp3" preload="auto" autoplay loop></audio>
+<script>
+(function(){try{var a=document.getElementById("titleBgm"),v=JSON.parse(localStorage.getItem("utsuro-suiri-sound-v1")||"null")||{};
+a.volume=typeof v.bgmVol==="number"?Math.min(1,Math.max(0,v.bgmVol)):0.55;
+if(v.bgmOn===false){a.removeAttribute("autoplay");a.pause();}}catch(e){}})();
+</script>
 <div id="wrap">
  <div id="screen">
   <div id="visual">
@@ -195,31 +204,59 @@ const SOUND_KEY="utsuro-suiri-sound-v1";
 let soundSet={bgmOn:true,seOn:true,bgmVol:0.55,seVol:0.7};
 try{const v=JSON.parse(localStorage.getItem(SOUND_KEY)||"null");if(v)soundSet={...soundSet,...v};}catch(e){}
 function saveSound(){try{localStorage.setItem(SOUND_KEY,JSON.stringify(soundSet));}catch(e){}}
-let audioUnlocked=false,desiredBgm="title",currentBgmKey=null,bgmAudio=null,fadeTimer=null,confrontBgm=false;
+let audioUnlocked=false,desiredBgm="title",currentBgmKey=null,bgmAudio=null,fadeTimer=null,confrontBgm=false,bgmPending=null,bgmFading=[];
+const titleBgmEl=$("titleBgm");
 function bgmTargetVol(){return soundSet.bgmOn?soundSet.bgmVol:0;}
-function playBgm(key){
+function playBgm(key,attempt,instant){
  if(!BGM_FILES[key])return;
  desiredBgm=key;
- if(!audioUnlocked||!soundSet.bgmOn)return;
- if(currentBgmKey===key&&bgmAudio&&!bgmAudio.paused)return;
+ if((!audioUnlocked&&!attempt)||!soundSet.bgmOn)return;
+ if(currentBgmKey===key&&bgmAudio&&(!bgmAudio.paused||bgmPending===bgmAudio))return;
  const old=bgmAudio;
- const a=new Audio(BGM_FILES[key]);a.loop=true;a.volume=0;
- bgmAudio=a;currentBgmKey=key;
- const target=bgmTargetVol();let step=0;
- a.play().catch(()=>{});
+ if(old)bgmFading.push(old);
+ /* タイトル曲はHTML側で先読み済みの要素をそのまま使う（新規Audioを作ると読み込みからやり直しになる） */
+ const a=(key==="title"&&titleBgmEl)?titleBgmEl:new Audio(BGM_FILES[key]);
+ bgmFading=bgmFading.filter(o=>o!==a); /* フェードアウト途中のタイトル曲へ戻る時に止めてしまわない */
+ a.loop=true;a.preload="auto";if(key==="title")a.autoplay=true;
+ bgmAudio=a;currentBgmKey=key;bgmPending=a;
+ const target=bgmTargetVol();let step=0;a.volume=instant?target:0;
+ let pr=null;try{pr=a.play();}catch(e){pr=null;}
+ if(pr&&pr.then)pr.then(()=>{audioUnlocked=true;if(bgmPending===a)bgmPending=null;},()=>{
+  /* 自動再生制限等で拒否されたら未再生に戻し、次のユーザー操作で再試行する */
+  if(bgmPending===a)bgmPending=null;
+  if(bgmAudio===a){bgmAudio=null;currentBgmKey=null;clearInterval(fadeTimer);
+   /* 起動直後の試行が拒否されても、その間に操作があればその場で再試行する */
+   if(attempt&&audioUnlocked&&soundSet.bgmOn&&desiredBgm===key)playBgm(key);}
+ });
+ else if(bgmPending===a)bgmPending=null;
  clearInterval(fadeTimer);
  fadeTimer=setInterval(()=>{step++;
-  a.volume=Math.min(target,target*step/8);
-  if(old)old.volume=Math.max(0,old.volume-target/8);
-  if(step>=8){clearInterval(fadeTimer);if(old){old.pause();old.src="";}a.volume=target;}
+  if(bgmAudio!==a){clearInterval(fadeTimer);return;}
+  a.volume=instant?target:Math.min(target,target*step/8);
+  bgmFading.forEach(o=>{o.volume=Math.max(0,o.volume-target/8);});
+  if(step>=8){clearInterval(fadeTimer);bgmFading.forEach(o=>{o.pause();if(o===titleBgmEl){try{o.currentTime=0;}catch(e){}}else o.src="";});bgmFading=[];a.volume=bgmTargetVol();}
  },45);
 }
-function stopBgm(){if(bgmAudio){bgmAudio.pause();}currentBgmKey=null;}
+function stopBgm(){clearInterval(fadeTimer);if(bgmAudio){bgmAudio.pause();}
+ bgmFading.forEach(o=>{o.pause();if(o!==titleBgmEl)o.src="";});bgmFading=[];
+ bgmAudio=null;bgmPending=null;currentBgmKey=null;}
 function unlockAudio(){
- if(audioUnlocked)return;audioUnlocked=true;
- if(soundSet.bgmOn)playBgm(desiredBgm);
+ audioUnlocked=true;
+ /* 既に鳴っている時はplayBgm側で何もしない。拒否されて止まっている場合はここで再試行する */
+ if(soundSet.bgmOn)playBgm(desiredBgm,false,desiredBgm==="title");
 }
-["pointerdown","touchstart","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+/* キャプチャ段階で受ける。タイトル画面やボタン側のstopPropagationで
+   音声解除まで届かなくなるのを防ぐ（タイトルで鳴らなかった原因） */
+["pointerdown","touchstart","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
+/* PCで開いた時点から鳴るよう、読み込み完了・ページ表示の各時点でもタイトル曲の再生を試みる。
+   自動再生ポリシーで拒否された場合は未再生のまま残り、最初の操作で鳴り始める */
+function tryTitleAutoplay(){if(desiredBgm==="title"&&soundSet.bgmOn)playBgm("title",true,true);}
+if(titleBgmEl)["loadeddata","canplay","canplaythrough"].forEach(ev=>titleBgmEl.addEventListener(ev,tryTitleAutoplay));
+document.addEventListener("DOMContentLoaded",tryTitleAutoplay);
+window.addEventListener("load",tryTitleAutoplay);
+window.addEventListener("pageshow",tryTitleAutoplay);
+window.addEventListener("focus",tryTitleAutoplay);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tryTitleAutoplay();});
 function playSe(name){
  if(!audioUnlocked||!soundSet.seOn||!SE_FILES[name])return;
  try{const a=new Audio(SE_FILES[name]);a.volume=soundSet.seVol;a.play().catch(()=>{});}catch(e){}
@@ -1242,17 +1279,19 @@ function openLoad(){
 function closeLoad(){$("loadOv").classList.add("hidden");refreshTitle();}
 function openCredit(){$("creditOv").classList.remove("hidden");ovSel=0;paintOv();}
 function closeCredit(){$("creditOv").classList.add("hidden");refreshTitle();}
+$("creditBtn").addEventListener("pointerdown",e=>e.stopPropagation());
 $("creditBtn").addEventListener("click",e=>{e.stopPropagation();playSe("decide");openCredit();});
 $("creditCloseBtn").addEventListener("click",e=>{e.stopPropagation();playSe("decide");closeCredit();});
 $("creditOv").addEventListener("pointerdown",e=>e.stopPropagation());
 $("soundPanel").addEventListener("pointerdown",e=>e.stopPropagation());
 $("soundPanel").addEventListener("click",e=>e.stopPropagation());
 $("bgmToggle").addEventListener("click",()=>{soundSet.bgmOn=!soundSet.bgmOn;saveSound();refreshSoundUI();
- if(soundSet.bgmOn){audioUnlocked=true;currentBgmKey=null;playBgm(desiredBgm);}else stopBgm();});
+ if(soundSet.bgmOn){audioUnlocked=true;currentBgmKey=null;playBgm(desiredBgm,false,desiredBgm==="title");}else stopBgm();});
 $("seToggle").addEventListener("click",()=>{soundSet.seOn=!soundSet.seOn;saveSound();refreshSoundUI();if(soundSet.seOn)playSe("decide");});
 $("bgmVol").addEventListener("input",e=>{soundSet.bgmVol=e.target.value/100;saveSound();
- if(bgmAudio)bgmAudio.volume=bgmTargetVol();});
+ if(bgmAudio&&!bgmAudio.paused)bgmAudio.volume=bgmTargetVol();else unlockAudio();});
 $("seVol").addEventListener("input",e=>{soundSet.seVol=e.target.value/100;saveSound();});
+$("loadBtn").addEventListener("pointerdown",e=>e.stopPropagation());
 $("loadBtn").addEventListener("click",e=>{e.stopPropagation();playSe("decide");openLoad();});
 $("loadCloseBtn").addEventListener("click",()=>{playSe("decide");closeLoad();});
 bindPress($("startBtn"),()=>requestStart(false));
@@ -1264,7 +1303,7 @@ bindPress($("endOv"),()=>requestStart(false));
 /* ---------- 入力 ---------- */
 document.addEventListener("keydown",e=>{
  if(e.key==="m"||e.key==="M"){soundSet.bgmOn=!soundSet.bgmOn;saveSound();refreshSoundUI();
-  if(soundSet.bgmOn){currentBgmKey=null;playBgm(desiredBgm);}else stopBgm();return;}
+  if(soundSet.bgmOn){audioUnlocked=true;currentBgmKey=null;playBgm(desiredBgm,false,desiredBgm==="title");}else stopBgm();return;}
  if(!$("creditOv").classList.contains("hidden")){
   if(e.key==="Enter"||e.key===" "||e.key==="x"||e.key==="X"||e.key==="Escape"){e.preventDefault();closeCredit();}
   return;}
@@ -1297,7 +1336,7 @@ function padLoop(ts){
   const loadOpen=!$("loadOv").classList.contains("hidden");
   const creditOpen=!$("creditOv").classList.contains("hidden");
   const titleOpen=loadOpen||creditOpen||!$("titleOv").classList.contains("hidden")||!$("endOv").classList.contains("hidden");
-  if(press(0)||press(9)){
+  if(press(0)||press(9)){unlockAudio();
    if(loadOpen||creditOpen||!$("titleOv").classList.contains("hidden")){const b=ovButtons()[ovSel];if(b)b.click();}
    else if(titleOpen){requestStart(false);}
    else if(typing||queue.length||$("msgNext").style.display==="block")advance();
@@ -1328,6 +1367,9 @@ try{updateEv();}catch(e){}
 try{setLoc("room");}catch(e){}
 try{refreshTitle();}catch(e){}
 try{refreshSoundUI();}catch(e){}
+/* 起動と同時にタイトル曲の再生を試みる。自動再生が許可される環境ではそのまま鳴り、
+   iPhone Safari等の制限がある環境では拒否され、最初のタップ／キー入力で鳴り始める */
+try{playBgm("title",true,true);}catch(e){}
 $("msgName").textContent="うつろ";
 $("msgText").textContent="ごしゅ、捜査開始を押してください。";
 try{mainMenu();}catch(e){}
