@@ -549,7 +549,7 @@ function drawScene(loc){
   R(206,196,66,12,"#fff");R(214,190,50,8,"#f2a7c3");}
  if(loc==="hall"){R(0,0,480,320,"#2a1a3e");for(let i=0;i<10;i++)R(i*48,0,26,190,i%2?"#8e2434":"#a82c40");
   R(0,190,480,130,"#6e4a28");for(let i=0;i<12;i++)R(i*44-16,190,3,130,"rgba(0,0,0,.25)");
-  R(90,44,300,44,"#fff3c8");ctx.fillStyle="#c94f4f";ctx.font="24px DotGothic16, sans-serif";ctx.fillText("記念配信",196,74);
+  R(90,44,300,44,"#fff3c8");ctx.fillStyle="#c94f4f";ctx.font="24px DotGothic16, sans-serif";ctx.textAlign="center";ctx.fillText("記念配信おめでとう",240,74);ctx.textAlign="left";
   for(let i=0;i<26;i++){const cols=["#ffe66d","#ff9fd0","#9fd8ff","#b6ff9f"];R(30+((i*67)%420),100+((i*41)%90),7,4,cols[i%4]);}
   for(let r=0;r<3;r++)for(let i=0;i<6-r;i++)frogPlush(330+i*30+r*14,238-r*26,1,false);
   R(56,214,90,56,"#3c4654");R(66,224,70,10,"#9fd8ff");}
@@ -665,19 +665,19 @@ function examine(id){
  case "clock":say([L("narr","時計は正確に時を刻んでいる。"),
   L("maidcho","学園の時計は私が毎日合わせています。")]);break;
  case "camera":
-  if(!f.directorConfess)say([L("rijicho","防犯カメラの映像でございますか……。恐れ入りますが、まずは事情をお聞かせいただけますでしょうか……。")]);
+  if(!f.directorConfess)say([L("rijicho","防犯カメラの映像ですか……。すみませんが、まずは事情を聞かせてもらえますか……。")]);
   else if(!S.ev.camera){gainEv("camera");say([L("narr","防犯カメラ映像を再生した。深夜3時ごろ、中庭のカメラに、うつろの部屋の窓から漏れる明かりが映っている。"),
    L("narr","廊下のカメラには鼻歌らしき音声も記録されている。部屋の中の人影が窓のカーテンに映っていて、普段と髪型が違っていた。だが、廊下を通った者はいない。"),
    "外から入った人はいないのに、部屋の中では誰か起きてた……？ 髪型まで違う影って……。",
    L("narr","証拠「防犯カメラの明かり」を手帳に記録した。")]);}
   else say(["深夜3時の明かりと鼻歌、それに髪型の違う影。廊下を通った人はいませんでした。"]);break;
  case "keybox":say([L("narr","合鍵の保管庫。合鍵は理事長の分だけ。貸し出し記録も無い。"),
-  L("rijicho","合鍵はわたくしめが管理しております。貸し出したことはございません。"),
+  L("rijicho","合鍵は私が管理しています。貸したことはありません。"),
   "理事長以外の入室は、不可能だったんですね。"]);break;
  case "script":say([L("narr","記念配信の台本。うつろの部屋に置いてあったものと同じだ。"),
-  L("rijicho","台本はわたくしめが用意いたしました。サプライズのつもりでございました……。")]);break;
+  L("rijicho","台本は私が用意しました。サプライズのつもりでした……。")]);break;
  case "dbooks":say(["理事長室の本棚です。学園経営の本が並んでいます。"]);break;
- case "ddesk":say([L("rijicho","机の上は散らかっておりますが、ごしゅぬいはございません……。")]);break;
+ case "ddesk":say([L("rijicho","机の上は散らかっていますが、ごしゅぬいはありません……。")]);break;
  case "stage":
   if(!f.hall){f.hall=true;say([L("narr","明日の記念配信のステージ。紙吹雪と横断幕の仕掛けが準備されている。"),
    "これは……トモコの仕掛けですね。前夜、ホールで準備してたんだ。",
@@ -702,15 +702,20 @@ function examine(id){
  save();
 }
 /* ---------- きけ ---------- */
+/* 各場所に通常いる人物。うつろは相棒として常に一緒にいる。
+   ミニうつろは大量にいるので複数箇所にいる。「きけ」と「つきつけろ」の
+   両方でこの配置を使い、その場にいない人物が突然話さないようにする。 */
+const PRESENT_AT={
+ room:[["うつろ","utsuro"]],
+ corridor:[["トモコ","tomoko"],["ミニうつろ","mini"],["うつろ","utsuro"]],
+ shop:[["ワビスケ","wabisuke"],["ミニうつろ","mini"],["うつろ","utsuro"]],
+ maid:[["メイド長","maidcho"],["うつろ","utsuro"]],
+ director:[["理事長","rijicho"],["うつろ","utsuro"]],
+ hall:[["ミニうつろ","mini"],["うつろ","utsuro"]],
+ wash:[["うつろ","utsuro"]]};
+function isPresent(id){return (PRESENT_AT[S.loc]||[]).some(([,pid])=>pid===id);}
 function askMenu(){
- const people={room:[["うつろ","utsuro"]],
-  corridor:[["トモコ","tomoko"],["ミニうつろ","mini"],["うつろ","utsuro"]],
-  shop:[["ワビスケ","wabisuke"],["ミニうつろ","mini"],["うつろ","utsuro"]],
-  maid:[["メイド長","maidcho"],["うつろ","utsuro"]],
-  director:[["理事長","rijicho"],["うつろ","utsuro"]],
-  hall:[["ミニうつろ","mini"],["うつろ","utsuro"]],
-  wash:[["うつろ","utsuro"]]}[S.loc];
- subMenu("きけ",people.map(([label,id])=>({label,fn:()=>ask(id)})));
+ subMenu("きけ",PRESENT_AT[S.loc].map(([label,id])=>({label,fn:()=>ask(id)})));
 }
 function ask(id){
  const f=F();S.met[id]=(S.met[id]||0)+1;
@@ -773,10 +778,10 @@ function ask(id){
   else say([L("maidcho","捜査は順調ですか。無理はしないでください。休憩は勤務表に入れてあります。")]);
  }
  if(id==="rijicho"){
-  if(f.directorConfess)say([L("rijicho","防犯カメラの映像、どうぞご覧くださいませ。わたくしめの合鍵の件は、どうかご内密に……。")]);
-  else if(f.flower)say([L("rijicho","花束と台本でございますか……。わたくしめは何も存じません。"),
+  if(f.directorConfess)say([L("rijicho","防犯カメラの映像、どうぞ見てください。私の合鍵の件は、どうか内緒にしてください……。")]);
+  else if(f.flower)say([L("rijicho","花束と台本ですか……。私は何も知りません。"),
    "理事長、嘘はよくないですよ。ごしゅ、「つきつけろ」で聞いてみましょう。"]);
-  else say([L("rijicho","恐れ入ります、ごしゅ様。記念配信の準備は万端でございます。ごしゅぬいが見つからなければ、延期もやむなしでございますが……。"),
+  else say([L("rijicho","すみません、ごしゅ様。記念配信の準備は万端です。ごしゅぬいが見つからなければ、延期も仕方ありませんが……。"),
    "延期はダメです！ 必ず見つけます！"]);
  }
  save();
@@ -861,7 +866,7 @@ function take(id){
   frog:"この子じゃダメなんです。あの子じゃなきゃ。",
   tea:L("maidcho","休憩時間です。座ってください。お茶はここで飲むものです。"),
   ledger2:L("maidcho","台帳は持ち出し禁止です。必要な情報は記録してください。"),
-  key:L("rijicho","合鍵だけはご勘弁を……。"),
+  key:L("rijicho","合鍵だけは勘弁してください……。"),
   script2:"台本は明日の記念配信で使います。",
   altfrog:"代替の子は視聴者プレゼントにしましょう。",
   conf:"紙吹雪は明日のお楽しみです。",
@@ -919,6 +924,54 @@ function chat(){
  save();
 }
 /* ---------- つきつけろ ---------- */
+/* つきつける相手の通常いる場所。その場にいない相手は、こちらがその場所へ
+   移動して呼び出し、犯人だと言って反論されたら元の場所へ戻る。
+   移動先がまだ解放されていない場合は、廊下へ呼び出して話す。 */
+const HOME_LOC={tomoko:"corridor",wabisuke:"shop",mini:"corridor",rijicho:"director",maidcho:"maid"};
+const SUMMON={
+ tomoko:{call:"トモコ、ちょっと来てくれませんか？ ごしゅが話を聞きたいそうです。",
+  arrive:L("narr","しばらくして、トモコがやって来た。"),
+  hello:L("tomoko","あら、うつろちゃん。何かしら？ ごしゅ探偵さんも一緒なのね。"),
+  leave:[L("tomoko","じゃあ、私は戻るわね。うつろちゃん、頑張ってちょうだい。")]},
+ wabisuke:{call:"ワビスケ、少し出てきてくれませんか？ ごしゅが話を聞きたいそうです。",
+  arrive:L("narr","ワビスケがカウンターの向こうから顔を出した。"),
+  hello:L("wabisuke","なんや、うつろはん。ごしゅはん、話いうのは何や？"),
+  leave:[L("wabisuke","ほな、店に戻るで。商売の邪魔したらあかんで、ごしゅはん。")]},
+ mini:{call:"ミニうつろ、ちょっと集まってくれませんか？ ごしゅが話を聞きたいそうです。",
+  arrive:L("narr","呼び声を聞いて、ミニうつろが何人も集まってきた。"),
+  hello:L("mini","ﾖﾝﾀﾞ? ﾅﾆｶｱｯﾀﾉ?"),
+  leave:[L("mini","ﾓﾄﾞﾙﾈ｡"),L("narr","何人も並んで戻っていった。")]},
+ rijicho:{call:"理事長、少しお時間いただけますか？ ごしゅがお話ししたいそうです。",
+  arrive:L("narr","しばらくして、理事長がやって来た。"),
+  hello:L("rijicho","すみません、ごしゅ様。私に何か用ですか。"),
+  leave:[L("rijicho","では、私は理事長室へ戻ります。すみません。")]},
+ maidcho:{call:"メイド長、少し来ていただけますか？ ごしゅが確認したいことがあるそうです。",
+  arrive:L("narr","しばらくして、メイド長がやって来た。"),
+  hello:L("maidcho","うつろさん、承知しました。確認事項を聞きましょう。"),
+  leave:[L("maidcho","では、メイド控室へ戻ります。うつろさん、休憩は忘れないでください。")]}
+};
+function summonLines(id){const s=SUMMON[id];return s?[s.call,s.arrive,s.hello]:[];}
+function confrontWithMove(id,body,stayAtDest){
+ const origin=S.loc;
+ if(isPresent(id)){say(body);return;}
+ let dest=HOME_LOC[id],locked=false;
+ if(!canGo(dest)){dest="corridor";locked=true;}
+ const stage=[...summonLines(id),...body,...(locked?SUMMON[id].leave:[])];
+ if(dest===origin){say(stage);return;}
+ const short={room:"配信部屋",corridor:"廊下",shop:"ワビスケの店",maid:"メイド控室",
+  director:"理事長室",hall:"記念配信ホール",wash:"洗面所"};
+ const moveLine=locked
+  ?NAMES[id]+"を廊下へ呼びましょう、ごしゅ。廊下へ行きましょう。"
+  :NAMES[id]+"は"+short[dest]+"にいるはずです。"+short[dest]+"へ行きましょう、ごしゅ。";
+ say([moveLine,L("narr",short[dest]+"へ移動した。")],()=>{
+  setLoc(dest);
+  say(stage,()=>{
+   if(stayAtDest&&!locked){mainMenu();return;}
+   setLoc(origin);
+   say([L("narr",short[origin]+"へ戻った。"),"元の場所に戻りました、ごしゅ。"]);
+  });
+ });
+}
 function confrontMenu(){
  const people=[["うつろ","utsuro"],...((F().wabiGold||F().truth)?[["かたるお嬢様","kataru"]]:[]),["トモコ","tomoko"],["ワビスケ","wabisuke"],["ミニうつろ","mini"],["理事長","rijicho"],["メイド長","maidcho"]];
  subMenu("つきつけろ",people.map(([label,id])=>({label:label+"を犯人だと言う",fn:()=>confront(id)})));
@@ -927,12 +980,14 @@ function confront(id){
  const f=F();
  if(id==="rijicho"&&f.flower&&!f.directorConfess){
   f.directorConfess=true;
-  say([L("narr","花束と台本を理事長につきつけた。"),
-   L("rijicho","恐れ入ります……。早朝、合鍵でお部屋に入り、花束と台本を置かせていただきました。サプライズのつもりでございました。"),
-   L("rijicho","ですが、早朝6時の時点で既に本棚の上は空でございました。うつろ様がお移しになったものとばかり……。"),
+  /* 理事長室へ移動して告白した場合は、そのままモニターを見られるよう
+     理事長室に残る。廊下へ呼び出した場合だけ元の場所へ戻る。 */
+  confrontWithMove(id,[L("narr","花束と台本を理事長につきつけた。"),
+   L("rijicho","すみません……。早朝、合鍵で部屋に入って、花束と台本を置きました。サプライズのつもりでした。"),
+   L("rijicho","ですが、早朝6時の時点で、もう本棚の上は空でした。うつろさんが移したものだとばかり……。"),
    "その時点で、もう無かったんですね。消えたのは深夜2時から早朝6時の間……。",
-   L("rijicho","防犯カメラの映像も、どうぞご覧くださいませ。"),
-   L("narr","理事長室のモニターが見られるようになった。")]);
+   L("rijicho","防犯カメラの映像も、どうぞ見てください。"),
+   L("narr","理事長室のモニターが見られるようになった。")],true);
   save();return;
  }
  if(id==="utsuro"||id==="kataru"){
@@ -971,12 +1026,12 @@ function confront(id){
    "ちがうみたいです、ごしゅ。"],
   mini:[L("mini","ｺﾞﾒﾝﾅｻｰｲ! ﾌﾟﾘﾝﾊﾀﾍﾞﾀｹﾄﾞ､ｺﾞｼｭﾇｲﾊｼﾗﾅｲﾉ……｡"),
    L("narr","何人も並んで謝っている。"),"ちがうみたいです、ごしゅ。"],
-  rijicho:[L("rijicho","申し訳ございません、申し訳ございません……！ わたくしめの管理不行き届きでございます……！"),
+  rijicho:[L("rijicho","申し訳ありません、申し訳ありません……！ 私の管理が行き届いていませんでした……！"),
    "理事長、謝る前に反論してください……。ちがうみたいです、ごしゅ。"],
   maidcho:[L("maidcho","洗濯台帳と巡回記録をご確認ください。証拠の確認が不足しています。捜査手順を見直しましょう。"),
    L("narr","うつろと二人で背筋を伸ばす羽目になった。"),"ちがうみたいです、ごしゅ……。"]
  };
- say(rebut[id]);
+ confrontWithMove(id,[L("narr","ごしゅは、"+NAMES[id]+"を犯人だと言った。"),...rebut[id]]);
 }
 /* ---------- 結末 ---------- */
 function ending(){
@@ -995,7 +1050,7 @@ function ending(){
   L("maidcho","決定です。休んでください。王冠の角度も直しておきました。お茶をどうぞ。"),
   "は、はい、メイド長……！",
   L("narr","理事長やトモコたちも、見つかった知らせを聞いて集まってきた。"),
-  L("rijicho","わたくしめの合鍵の件は、どうかご内密に……。深くお詫び申し上げます。"),
+  L("rijicho","私の合鍵の件は、どうか内緒にしてください……。本当にすみませんでした。"),
   "理事長も、サプライズありがとうございました。花束、嬉しかったです。",
   L("tomoko","じゃあ、うつろちゃん。記念配信を始めましょ。紙吹雪の準備はできてるわよ。"),
   L("wabisuke","代替のぬいぐるみは視聴者プレゼントやな。ええ商売や。"),
