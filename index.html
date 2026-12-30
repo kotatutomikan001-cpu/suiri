@@ -7,12 +7,12 @@
 <meta name="description" content="誰も死なない推理アドベンチャー。消えたごしゅぬいを探せ！">
 <meta property="og:type" content="website">
 <meta property="og:title" content="氷室うつろ推理劇場 ～消えたご主人様～">
-<meta property="og:description" content="記念配信の前夜、「ごしゅぬい」が消えた。ごしゅ探偵と相棒うつろの捜査が始まる。">
+<meta property="og:description" content="周年記念配信の前夜、「ごしゅぬい」が消えた。ごしゅ探偵と相棒うつろの捜査が始まる。">
 <meta property="og:url" content="https://kotatutomikan001-cpu.github.io/suiri/">
 <meta property="og:image" content="https://kotatutomikan001-cpu.github.io/suiri/ogp.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="氷室うつろ推理劇場 ～消えたご主人様～">
-<meta name="twitter:description" content="記念配信の前夜、「ごしゅぬい」が消えた。ごしゅ探偵と相棒うつろの捜査が始まる。">
+<meta name="twitter:description" content="周年記念配信の前夜、「ごしゅぬい」が消えた。ごしゅ探偵と相棒うつろの捜査が始まる。">
 <meta name="twitter:image" content="https://kotatutomikan001-cpu.github.io/suiri/ogp.jpg">
 <link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
@@ -141,7 +141,7 @@ if(v.bgmOn===false){a.removeAttribute("autoplay");a.pause();}}catch(e){}})();
  <div class="overlay" id="titleOv">
   <h1>氷室うつろ推理劇場</h1>
   <div class="sub">～消えたご主人様～</div>
-  <p>記念配信の前夜、「ごしゅぬい」が消えた。<br>ごしゅ探偵と相棒うつろの捜査が始まる。</p>
+  <p>周年記念配信の前夜、「ごしゅぬい」が消えた。<br>ごしゅ探偵と相棒うつろの捜査が始まる。</p>
   <button type="button" class="bigBtn" id="startBtn">捜査開始</button>
   <button type="button" class="bigBtn hidden" id="contBtn">つづきから（オートセーブ）</button>
   <button type="button" class="bigBtn" id="loadBtn">ロード（セーブデータ）</button>
@@ -171,7 +171,7 @@ if(v.bgmOn===false){a.removeAttribute("autoplay");a.pause();}}catch(e){}})();
    ワビスケの店「Bustling Port Town」／ノザワ音楽工房<br>
    メイド控室「Afternoon Bossa」／ノザワ音楽工房<br>
    理事長室「Peaceful Palace」／ノザワ音楽工房<br>
-   記念配信ホール「Tropical Festival」／ノザワ音楽工房<br>
+   周年記念配信ホール「Tropical Festival」／ノザワ音楽工房<br>
    洗面所「Dancing Water」／ノザワ音楽工房<br>
    つきつけ「アジト」／森田交一（魔王魂）<br>
    エンディング「こうだいなせかい」／森田交一（魔王魂）<br>
@@ -274,7 +274,7 @@ const LOCS={
  shop:{name:"ワビスケの店"},
  maid:{name:"メイド控室"},
  director:{name:"理事長室"},
- hall:{name:"記念配信ホール"},
+ hall:{name:"周年記念配信ホール"},
  wash:{name:"うつろの部屋・洗面所"}
 };
 const EV_NAMES={song:"鼻歌の証言",patrol:"メイド長の巡回証言",camera:"防犯カメラの明かり",thread:"金色の糸",voice:"アーカイブの小声"};
@@ -313,8 +313,8 @@ const F=()=>S.flags, evCount=()=>Object.keys(EV_NAMES).filter(k=>S.ev[k]).length
 function gainEv(k){if(!S.ev[k]){S.ev[k]=true;updateEv();playSe("evidence");}}
 function updateEv(){const n=evCount();$("evDisp").textContent=n?"証拠 "+"●".repeat(n):"証拠";}
 /* ---------- 会話 ---------- */
-const NAMES={utsuro:"うつろ",kataru:"繰言かたる",tomoko:"トモコ",wabisuke:"ワビスケ",mini:"ミニうつろ",rijicho:"理事長",maidcho:"メイド長",narr:"",goshu:"ごしゅ"};
-const COLORS={utsuro:"#ffe66d",kataru:"#f0c8ff",tomoko:"#ffb3d9",wabisuke:"#9fe8a8",mini:"#ffd9a0",rijicho:"#9fd8ff",maidcho:"#c9b8ff",narr:"#aab",goshu:"#b6ff9f"};
+const NAMES={utsuro:"うつろ",kataru:"繰言かたる",tomoko:"トモコ",wabisuke:"ワビスケ",mini:"ミニうつろ",rijicho:"理事長",maidcho:"メイド長",staff:"スタッフ",narr:"",goshu:"ごしゅ"};
+const COLORS={utsuro:"#ffe66d",kataru:"#f0c8ff",tomoko:"#ffb3d9",wabisuke:"#9fe8a8",mini:"#ffd9a0",rijicho:"#9fd8ff",maidcho:"#c9b8ff",staff:"#a8d8c8",narr:"#aab",goshu:"#b6ff9f"};
 let queue=[],afterQueue=null,typing=false,typeTimer=null,curText="",msgMeasure=null;
 function L(who,text,name){return{who,text,name}}
 /* かたるの話者名は、真相で本人が名乗るまでは「？？？」に伏せる。
@@ -676,10 +676,21 @@ function drawScene(loc){
   R(206,196,66,12,"#fff");R(214,190,50,8,"#f2a7c3");}
  if(loc==="hall"){R(0,0,480,320,"#2a1a3e");for(let i=0;i<10;i++)R(i*48,0,26,190,i%2?"#8e2434":"#a82c40");
   R(0,190,480,130,"#6e4a28");for(let i=0;i<12;i++)R(i*44-16,190,3,130,"rgba(0,0,0,.25)");
-  R(90,44,300,44,"#fff3c8");ctx.fillStyle="#c94f4f";ctx.font="24px DotGothic16, sans-serif";ctx.textAlign="center";ctx.fillText("記念配信おめでとう",240,74);ctx.textAlign="left";
+  R(90,44,300,44,"#fff3c8");ctx.fillStyle="#c94f4f";ctx.font="22px DotGothic16, sans-serif";ctx.textAlign="center";ctx.fillText("周年記念配信おめでとう",240,73);ctx.textAlign="left";
   for(let i=0;i<26;i++){const cols=["#ffe66d","#ff9fd0","#9fd8ff","#b6ff9f"];R(30+((i*67)%420),100+((i*41)%90),7,4,cols[i%4]);}
   for(let r=0;r<3;r++)for(let i=0;i<6-r;i++)frogPlush(330+i*30+r*14,238-r*26,1,false);
-  R(56,214,90,56,"#3c4654");R(66,224,70,10,"#9fd8ff");}
+  R(56,214,90,56,"#3c4654");R(66,224,70,10,"#9fd8ff");
+  /* 準備スタッフ（モブ証人）。機材のそばで作業している */
+  R(196,196,10,34,"#3c4654");R(212,196,10,34,"#3c4654"); /* 脚 */
+  R(192,230,16,6,"#222");R(210,230,16,6,"#222"); /* 靴 */
+  R(190,158,38,42,"#2e7d6b");R(190,158,38,8,"#35967f"); /* 作業着 */
+  R(204,166,10,14,"#fff3c8"); /* 名札 */
+  R(178,162,12,32,"#2e7d6b");R(228,162,12,32,"#2e7d6b"); /* 腕 */
+  R(178,194,12,10,"#f2c9a0");R(228,194,12,10,"#f2c9a0"); /* 手 */
+  R(196,128,26,30,"#f2c9a0"); /* 顔 */
+  R(194,120,30,12,"#4a3428");R(194,120,6,22,"#4a3428");R(218,120,6,22,"#4a3428"); /* 髪 */
+  R(202,140,4,5,"#333");R(213,140,4,5,"#333"); /* 目 */
+  R(234,182,34,24,"#e8e3d5");R(240,188,22,4,"#9fd8ff");R(240,196,16,4,"#c9b8ff");} /* 段ボール */
  if(loc==="wash"){sceneBase("#cfe4e8","#9ab4ba");for(let x=0;x<480;x+=40)R(x,0,2,232,"rgba(255,255,255,.5)");
   for(let y=0;y<232;y+=40)R(0,y,480,2,"rgba(255,255,255,.5)");
   win(356,30,92,92);R(40,52,104,128,"#e8f4f8");R(48,60,88,112,"#bfe0ea");
@@ -694,9 +705,9 @@ function examineMenu(){
  const t={
  room:[["本棚の上","shelf"],["モニター","monitor"],["マイクアーム","mic"],["グリーンバックの裏","green"],["本棚の本","books"],["ドアの近く","door"],["机の引き出し","drawer"],["衣装棚","wardrobe"],["椅子","chair"]],
  corridor:[["うつろの部屋のドア","cdoor"],["防犯カメラ","ccam"],["花束の置き場所","cflower"],["床の足跡","cfoot"],["窓","cwin"]],
- shop:[["商品棚","goods"],["注文伝票","slip"],["カエルのぬいぐるみ","shopfrog"],["店の奥","shopback"]],
+ shop:[["商品棚","goods"],["注文票","slip"],["カエルのぬいぐるみ","shopfrog"],["店の奥","shopback"]],
  maid:[["洗濯台帳","ledger"],["勤務表・巡回記録","roster"],["裁縫道具の棚","sew"],["メイド服の棚","uniform"],["お茶の用意","tea"],["時計","clock"]],
- director:[["防犯カメラのモニター","camera"],["合鍵の保管庫","keybox"],["記念配信の台本","script"],["本棚","dbooks"],["机","ddesk"]],
+ director:[["防犯カメラのモニター","camera"],["合鍵の保管庫","keybox"],["周年記念配信の台本","script"],["本棚","dbooks"],["机","ddesk"]],
  hall:[["ステージ","stage"],["横断幕","banner"],["代替ぬいぐるみの山","mountain"],["紙吹雪の仕掛け","confetti"],["機材","equip"]],
  wash:[["洗濯かご","basket"],["洗濯機","washer"],["鏡","mirror"],["タオル","towel"]]
  }[S.loc];
@@ -723,7 +734,7 @@ function examine(id){
   else if(!f.monitor){f.monitor=true;say([L("narr","昨夜の配信アーカイブ。配信終了は深夜2時。だがPCの電源は3時過ぎまで入っていた。"),
    "配信が終わった後も、誰か部屋にいたってことですか……？ わたくしは寝てましたけど……。"]);}
   else if(S.ev.camera&&!f.thread)say(["アーカイブの最後が気になります。でも、その前に机の引き出しも見ておきたいです、ごしゅ。"]);
-  else say(["モニターは3画面とも真っ暗です。記念配信の準備画面が映るはずだったのに……。"]);break;
+  else say(["モニターは3画面とも真っ暗です。周年記念配信の準備画面が映るはずだったのに……。"]);break;
  case "mic":f.mic=true;say(["マイクアームの位置、昨夜と違います。配信後に誰か動かしたみたいです。",
   "あ、でも触らないでくださいね。わたくしの宝物ですから。"]);break;
  case "green":
@@ -734,7 +745,7 @@ function examine(id){
  case "books":f.books=true;say([L("narr","本棚の裁縫の本が1冊、少しだけ飛び出している。最近開かれたようだ。"),
   "裁縫の本……？ わたくし、最近読んだ覚えは無いんですけど。"]);break;
  case "door":
-  if(!f.flower){f.flower=true;say([L("narr","ドアの近くに、花束と記念配信の台本が置いてある。"),
+  if(!f.flower){f.flower=true;say([L("narr","ドアの近くに、花束と周年記念配信の台本が置いてある。"),
    "こんなの、昨日の夜には無かったはずです……！ 誰か、鍵を開けて入ったんですか？",
    L("narr","花束と台本を手帳に記録した。")]);}
   else say(["花束と台本。早朝に誰かが置いていったみたいです。合鍵を持っているのは……。"]);break;
@@ -756,11 +767,11 @@ function examine(id){
  case "cflower":say(["花束が置いてあった場所です。早朝、誰かがここを通ったはずです。"]);break;
  case "cfoot":say([L("narr","床に小さな足跡が続いている。ミニうつろのものだ。何人分もある。"),
   "大量にいるので、足跡も大量です。"]);break;
- case "cwin":say(["窓の外はいい天気です。明日は記念配信日和ですね。……ごしゅぬいさえ見つかれば。"]);break;
+ case "cwin":say(["窓の外はいい天気です。明日は周年記念配信日和ですね。……ごしゅぬいさえ見つかれば。"]);break;
  case "goods":say([L("narr","金色の布、糸、綿、ボタン。何でも売っている。"),
   L("wabisuke","何でもあるで。無いのは、うちの店に無いもんだけや。")]);break;
  case "slip":
-  if(f.wabiGold)say([L("narr","注文伝票の束。理事長名義でカエルのぬいぐるみ大量注文の伝票もある。"),
+  if(f.wabiGold)say([L("narr","注文票の束。金色の布と糸と綿の注文票の控えには「繰言かたる」と書いてある。理事長名義でカエルのぬいぐるみ大量注文の伝票もある。"),
    L("wabisuke","理事長はん、えらい気前ええなあ。")]);
   else say([L("narr","注文伝票の束。ワビスケに聞いた方が早そうだ。")]);break;
  case "shopfrog":say(["この子たちもかわいいですけど……あの子じゃなきゃダメなんです、ごしゅ。"]);break;
@@ -773,9 +784,9 @@ function examine(id){
  case "roster":
   if(!S.ev.patrol){gainEv("patrol");f.roster=true;say([L("narr","巡回記録。深夜2時40分、メイド長が廊下を巡回している。"),
    L("maidcho","うつろさんの部屋に明かりがついていました。声をかけるとドアが少し開き、顔を出したのはうつろさん本人でした。"),
-   L("maidcho","ただし髪は金髪で、制服のような服に着替え、髪型も変えていました。言い方も普段と違うお嬢様口調で、「きれいにして差し上げますわ」と返事がありました。"),
+   L("maidcho","ただし髪は金髪で、いつものメイド服とは違う服を着ていました。ドアが少し開いただけでしたので、詳しくは見えませんでしたが。言い方も普段と違うお嬢様口調で、「きれいにして差し上げますわ」と返事がありました。"),
    L("maidcho","配信の衣装合わせかと思い、「明日もあります。ほどほどにして休んでください」とだけ伝えて巡回を続けました。私生活まで管理するものではありませんから。"),
-   f.wabiGold?"わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。ワビスケの言ってた金髪のお嬢様と、同じ格好ですよね……？":"わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。金髪に制服のような服って、どういうことですか……？",
+   f.wabiGold?"わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。ワビスケの言ってた金髪のお嬢様と、関係があるんでしょうか……？":"わたくし本人だったんですか……？ 起きてた覚えも、そんな格好をした覚えもありません……。金髪で、いつもと違う服って、どういうことですか……？",
    L("narr","証拠「メイド長の巡回証言」を手帳に記録した。")]);}
   else say(["巡回記録は分単位で完璧です。深夜2時40分……。"]);break;
  case "sew":
@@ -785,8 +796,8 @@ function examine(id){
    "王冠の飾り、練習しましたけど……。金色の糸で縫った覚えは無いんです。"]); }
   else say(["裁縫道具がきれいに並んでいます。メイド長の管理は完璧です。"]);break;
  case "uniform":say([L("narr","メイド服がきれいに並んでいる。予備もきちんと揃っている。"),
-  L("maidcho","予備は常に3着。不足はありません。制服のような服は、ここには置いていません。"),
-  f.wabiGold?"ワビスケの言ってた制服のような服、ここには無いんですね……。じゃあ、どこから……？":"制服のような服は、ここには無いんですね……。"]);break;
+  L("maidcho","予備は常に3着。不足はありません。"),
+  "予備もきちんと揃ってますね。"]);break;
  case "tea":say([L("maidcho","お茶を用意しました。捜査の前に15分休憩です。"),
   "えっ、今ですか？ ……はい、メイド長。ごしゅの分もありますって。"]);break;
  case "clock":say([L("narr","時計は正確に時を刻んでいる。"),
@@ -794,26 +805,33 @@ function examine(id){
  case "camera":
   if(!f.directorConfess)say([L("rijicho","防犯カメラの映像ですか……。すみませんが、まずは事情を聞かせてもらえますか……。")]);
   else if(!S.ev.camera){gainEv("camera");say([L("narr","防犯カメラ映像を再生した。深夜3時ごろ、中庭のカメラに、うつろの部屋の窓から漏れる明かりが映っている。"),
-   L("narr","廊下のカメラには鼻歌らしき音声も記録されている。部屋の中の人影が窓のカーテンに映っていて、普段と髪型が違っていた。だが、廊下を通った者はいない。"),
-   "外から入った人はいないのに、部屋の中では誰か起きてた……？ 髪型まで違う影って……。",
+   L("narr","窓のカーテンには、部屋の中の人影が映っている。廊下を通る人の姿は映っているが、深夜のうちにうつろの部屋へ入った者はいない。"),
+   "ごしゅ、わたくしの部屋に、誰かいたんですか……？ でも、深夜に入った人はいないのに……。起きてた覚えもありません……。",
    L("narr","証拠「防犯カメラの明かり」を手帳に記録した。")]);}
-  else say(["深夜3時の明かりと鼻歌、それに髪型の違う影。廊下を通った人はいませんでした。"]);break;
+  else say(["深夜3時の明かりと、カーテンの人影……。思い出すと、少し怖いです。深夜に部屋へ入った人はいませんでした。"]);break;
  case "keybox":say([L("narr","合鍵の保管庫。合鍵は理事長の分だけ。貸し出し記録も無い。"),
   L("rijicho","合鍵は私が管理しています。貸したことはありません。"),
   "理事長以外の入室は、不可能だったんですね。"]);break;
- case "script":say([L("narr","記念配信の台本。うつろの部屋に置いてあったものと同じだ。"),
+ case "script":say([L("narr","周年記念配信の台本。うつろの部屋に置いてあったものと同じだ。"),
   L("rijicho","台本は私が用意しました。サプライズのつもりでした……。")]);break;
  case "dbooks":say(["理事長室の本棚です。学園経営の本が並んでいます。"]);break;
  case "ddesk":say([L("rijicho","机の上は散らかっていますが、ごしゅぬいはありません……。")]);break;
  case "stage":
-  if(!f.hall){f.hall=true;say([L("narr","明日の記念配信のステージ。紙吹雪と横断幕の仕掛けが準備されている。"),
-   "これは……トモコの仕掛けですね。前夜、ホールで準備してたんだ。",
+  if(!f.hall){f.hall=true;
+   if(f.staffWitness){f.hallAlibi=true;say([L("narr","明日の周年記念配信のステージ。紙吹雪と横断幕の仕掛けが準備されている。"),
+    "これは……トモコの仕掛けですね。スタッフの証言通り、前夜はホールで準備してたんだ。",
+    L("narr","トモコのアリバイが裏付けられた。")]);}
+   else say([L("narr","明日の周年記念配信のステージ。紙吹雪と横断幕の仕掛けが準備されている。"),
+    "これは……トモコの仕掛けですね。前夜、ホールで準備してたんだ。でも、これだけではずっとここにいたことまでは分かりませんね。",
+    L("narr","トモコが前夜にホールで準備していた痕跡だ。")]);}
+  else if(f.staffWitness&&!f.hallAlibi){f.hallAlibi=true;say([
+   "スタッフの証言と合わせると、トモコは前夜、深夜3時ごろまでホールにいたんですね。",
    L("narr","トモコのアリバイが裏付けられた。")]);}
   else say(["明日のステージです。ごしゅぬいも、ここで見守るはずでした。"]);break;
- case "banner":say([L("narr","横断幕には「記念配信おめでとう」と書かれている。"),
+ case "banner":say([L("narr","横断幕には「周年記念配信おめでとう」と書かれている。"),
   "トモコ、字が上手いですね。からかってばかりなのに。"]);break;
  case "mountain":say([L("narr","代替カエルぬいぐるみの山。理事長が大量に発注したものだ。"),
-  "あの子じゃなきゃダメなんです！ ……でも、この子たちは視聴者プレゼントにしましょう。"]);break;
+  "あの子じゃなきゃダメなんです！ ……でも、この子たちはリスナープレゼントにしましょう。"]);break;
  case "confetti":say([L("narr","紙吹雪の仕掛け。トモコが前夜に仕込んだものだ。"),
   "明日、これが舞うんですね。楽しみです、ごしゅ。"]);break;
  case "equip":say(["配信機材です。明日の準備は万端ですね。"]);break;
@@ -838,7 +856,7 @@ const PRESENT_AT={
  shop:[["ワビスケ","wabisuke"],["ミニうつろ","mini"],["うつろ","utsuro"]],
  maid:[["メイド長","maidcho"],["うつろ","utsuro"]],
  director:[["理事長","rijicho"],["うつろ","utsuro"]],
- hall:[["ミニうつろ","mini"],["うつろ","utsuro"]],
+ hall:[["スタッフ","staff"],["ミニうつろ","mini"],["うつろ","utsuro"]],
  wash:[["うつろ","utsuro"]]};
 function isPresent(id){return (PRESENT_AT[S.loc]||[]).some(([,pid])=>pid===id);}
 function askMenu(){
@@ -854,16 +872,16 @@ function ask(id){
    L("narr","すぐにいつものうつろの様子に戻った。……気のせいかもしれない。"),
    "……あれ？ わたくし、今何か言いましたか？ ごしゅ、どうしてそんな顔を……？"]); }
   else if(evCount()>=4)say(["証拠が揃ってきましたね、ごしゅ。……わたくし、犯人じゃありませんからね？ たぶん。"+(f.wabiGold?"繰言かたるお嬢様って、どんな方なんでしょうか……。":"金髪のお嬢様って、どんな方なんでしょうか……。")]);
-  else say(["ごしゅ、わたくしは犯人じゃありませんからね？ ……たぶん。",hint()]);
+  else say(["ごしゅ、わたくしは犯人じゃありませんからね？ ……たぶん。",...hintLines()]);
  }
  if(id==="tomoko"){
   if(!S.ev.song){gainEv("song");f.tomokoSong=true;say([
    L("tomoko","あら、ごしゅ探偵さん。うつろちゃんの大事なごしゅぬいが消えたんですって？"),
-   "トモコ、前夜わたくしの部屋の前を通りましたよね？",
-   L("tomoko","通ったわよ。ホールの準備の合間に、ちょっと外の空気を吸いに出たの。廊下を通った時、中から妙に上品な鼻歌が聞こえたのよ。深夜3時ごろかしら。ワルツみたいだったわ。気になって私が外へ回って窓を見たら、明かりのついた部屋の中で、カーテンに人影が映ってて、髪型がいつもと違ったのよ。うつろちゃん、あんな時間に誰かお客さんでも来てたのかしら？"),
+   "トモコ、前夜は何か気づいたことはありませんか？",
+   L("tomoko","そうね……。ホールの準備の合間に休憩で廊下へ出たの。深夜3時ごろかしら。うつろちゃんの部屋の前を通った時、中から妙に上品な鼻歌が聞こえたのよ。ワルツみたいだったわ。気になって中庭へ回って窓を見たら、明かりのついた部屋の中で、カーテンに人影が映ってたのよ。それからすぐホールへ戻ったわ。うつろちゃん、あんな時間に誰かお客さんでも来てたのかしら？"),
    "わたくしは寝てました！ ……たぶん。お客さんなんて、来てませんよ……？",
    L("narr","証拠「鼻歌の証言」を手帳に記録した。")]);}
-  else if(f.hall)say([L("tomoko","ホールの仕掛け、見てくれたかしら？ 明日の記念配信、楽しみにしててね。うつろちゃんも喜んでくれるといいんだけど。"),
+  else if(f.hall)say([L("tomoko","ホールの仕掛け、見てくれたかしら？ 明日の周年記念配信、楽しみにしててね。うつろちゃんも喜んでくれるといいんだけど。"),
    "ありがとう、トモコ。……からかうのはほどほどにしてください。"]);
   else say([L("tomoko","私はホールで準備してたのよ。疑うなら、ホールを見てきてちょうだいな。")]);
  }
@@ -871,10 +889,11 @@ function ask(id){
   if(!f.wabiGold){f.wabiGold=true;say([
    L("wabisuke","いらっしゃい、ごしゅはん。ごしゅぬい、高く買い取るで……言うてたんは冗談や。"),
    "ワビスケ、ごしゅぬいの手がかりを探してるんです。最近、変わったお客さん来ましたか？",
-   L("wabisuke","変わった客言うたら、数日前に金色の布と糸と綿を買うていった金髪のお嬢様やな。うつろはんによう似た顔立ちやったけど、別人や。制服みたいな服で髪型もきっちりしてて、お嬢様口調で「王冠にいたしますわ」言うてたで。名前は繰言かたる言うてたな。"),
+   L("wabisuke","変わった客言うたら、数日前に金色の布と糸と綿を買うていった金髪のお嬢様やな。顔立ちはうつろはんによう似てたなあ。制服みたいな服で髪型もきっちりしてて、お嬢様口調で「王冠にいたしますわ」言うてたで。"),
+   L("wabisuke","金色の布は取り寄せやったから、注文票に名前書いてもらったんや。ちょっと待ってな……控えが、ほら。「繰言かたる」やな。"),
    L("wabisuke","ついでに理事長はんも、カエルのぬいぐるみを大量に注文しはったで。"),
    "繰言かたるお嬢様……？ わたくしに似た金髪のお嬢様なんて、心当たりありません……。理事長も……？"]); }
-  else say([L("wabisuke","金色の布と糸、ええもん売ったで。繰言かたる言うてた金髪のお嬢様は、王冠の材料や言うてたな。")]);
+  else say([L("wabisuke","金色の布と糸、ええもん売ったで。注文票の控えの繰言かたるいう金髪のお嬢様は、王冠の材料や言うてたな。")]);
  }
  if(id==="mini"){
   if(!f.pudding){f.pudding=true;say([
@@ -887,6 +906,20 @@ function ask(id){
    L("narr","嘘をつく様子はない。プリンの件は許して終わった。")]);}
   else say([L("mini","ｺﾞｼｭﾇｲ､ﾐﾂｶﾙﾄｲｲﾈ｡"),L("narr","別の子が答えている。大量にいる。")]);
  }
+ if(id==="staff"){
+  /* ホールの準備スタッフ（モブ証人）。トモコのアリバイを証言する。
+     真相（入れ替わり）は知らず、金髪のお嬢様の話もしない。容疑者ではない。 */
+  if(!f.staffWitness){f.staffWitness=true;say([
+   L("staff","お疲れさまです。周年記念配信の準備、順調ですよ。"),
+   "前夜、トモコと一緒にホールの準備をしていたんですか？",
+   L("staff","はい。紙吹雪と横断幕の仕掛けを、トモコさんと一緒に準備していました。"),
+   L("staff","トモコさんは深夜3時ごろまでホールにいましたよ。少し休憩に出ましたが、すぐ戻ってきました。"),
+   L("staff","休憩も数分ほどでした。うつろさんの部屋へ行くような時間はなかったと思います。"),
+   f.hall?"トモコのアリバイ、裏付けられましたね、ごしゅ。":"トモコは前夜、ホールにいたんですね。ありがとうございます。",
+   L("narr","スタッフの証言を手帳に記録した。")]);}
+  else say([L("staff","トモコさんは深夜3時ごろまでホールで準備していました。休憩も数分ほどでしたよ。"),
+   "ありがとうございます。周年記念配信の準備、よろしくお願いします。"]);
+ }
  if(id==="maidcho"){
   if(f.thread&&!f.appraise){f.appraise=true;say([
    L("maidcho","金色の糸ですか。見せてください。……この縫い目は、うつろさんの縫い方ですね。"),
@@ -895,7 +928,7 @@ function ask(id){
   else if(!f.maidAsk){f.maidAsk=true;say([
    L("maidcho","うつろさん。状況は把握しました。捜査の前に15分休憩です。お茶を用意しました。"),
    "えっ、今ですか？ は、はい、メイド長……。ごしゅの分もありますって。",
-   L("maidcho","前日、ごしゅぬいのほつれに気づき、「記念配信までに洗濯と繕いを済ませなさい」と指示しました。私自身は触っていません。"),
+   L("maidcho","前日、ごしゅぬいのほつれに気づき、「周年記念配信までに洗濯と繕いを済ませなさい」と指示しました。私自身は触っていません。"),
    "……あの、メイド長。わたくし、昨日は準備で手一杯で……。",
    L("maidcho","そうでしたか。次回から指示の際は確認します。"),
    L("narr","反省はしているが、さらっとしている。洗濯台帳と巡回記録も確認しよう。")]);}
@@ -908,7 +941,7 @@ function ask(id){
   if(f.directorConfess)say([L("rijicho","防犯カメラの映像、どうぞ見てください。私の合鍵の件は、どうか内緒にしてください……。")]);
   else if(f.flower)say([L("rijicho","花束と台本ですか……。私は何も知りません。"),
    "理事長、嘘はよくないですよ。ごしゅ、「つきつけろ」で聞いてみましょう。"]);
-  else say([L("rijicho","すみません、ごしゅ様。記念配信の準備は万端です。ごしゅぬいが見つからなければ、延期も仕方ありませんが……。"),
+  else say([L("rijicho","すみません、ごしゅ様。周年記念配信の準備は万端です。ごしゅぬいが見つからなければ、延期も仕方ありませんが……。"),
    "延期はダメです！ 必ず見つけます！"]);
  }
  save();
@@ -925,13 +958,13 @@ function moveMenu(){
  const items=Object.keys(LOCS).filter(l=>l!==S.loc).map(l=>({label:LOCS[l].name,fn:()=>{
   if(l==="wash"&&!F().truth){say(["そこは……恥ずかしいのでダメです、ごしゅ。"]);return;}
   if(!canGo(l)){
-   if(l==="maid")say(["メイド控室へ行く前に、トモコとワビスケに話を聞いておきましょう、ごしゅ。"]);
+   if(l==="maid"){const f=F();say(!f.tomokoSong&&!f.wabiGold?(S.loc==="corridor"?["メイド控室へ行く前に、ここで聞き込みをして、他の場所も回っておきましょう、ごしゅ。",SHOP_HINT]:S.loc==="shop"?["メイド控室へ行く前に、ここで話を聞いて、他の場所でも聞き込みをしておきましょう、ごしゅ。"]:["メイド控室へ行く前に、他の場所を回って聞き込みをしておきましょう、ごしゅ。",SHOP_HINT]):!f.tomokoSong?[S.loc==="corridor"?"メイド控室へ行く前に、ここで聞き込みをしておきましょう、ごしゅ。":"メイド控室へ行く前に、他の場所でも聞き込みをしておきましょう、ごしゅ。"]:(S.loc==="shop"?["メイド控室へ行く前に、ここで話を聞いておきましょう、ごしゅ。"]:["メイド控室へ行く前に、他の場所を回って聞き込みをしておきましょう、ごしゅ。",SHOP_HINT])); }
    else say(["まだ行く理由がありません、ごしゅ。メイド長の巡回記録を確認してからにしましょう。"]);
    return;}
   setLoc(l);
   const intro={room:"配信部屋に戻りました。",corridor:"廊下です。トモコとミニうつろがいます。",
    shop:"ワビスケの店です。何でも売ってます。",maid:"メイド控室です。背筋が伸びます……。",
-   director:"理事長室です。理事長がいます。",hall:"記念配信ホールです。明日の会場です。",
+   director:"理事長室です。理事長がいます。",hall:"周年記念配信ホールです。明日の会場です。スタッフが準備をしています。",
    wash:"洗面所です。……洗濯かごがあります。"}[l];
   say([intro]);
  }}));
@@ -961,12 +994,13 @@ function notebook(){
  if(f.books)notes.push("・裁縫の本が飛び出している");
  if(f.flower)notes.push("・花束と台本（ドアの近く）");
  if(f.wardrobe)notes.push("・衣装棚の制服のような服と髪飾り");
- if(f.wabiGold)notes.push("・金色の材料を買った繰言かたる");
+ if(f.wabiGold)notes.push("・金色の材料を買った繰言かたる（ワビスケの注文票の控え）");
  if(f.maidAsk)notes.push("・メイド長の洗濯・繕いの指示");
  if(f.ledger)notes.push("・洗濯かごはメイド服とタオルだけ");
  if(f.sew)notes.push("・うつろの裁縫はメイド長直伝");
  if(f.directorConfess)notes.push("・理事長が早朝に花束と台本を置いた");
  if(f.hall)notes.push("・トモコのホールの仕掛け");
+ if(f.staffWitness)notes.push("・スタッフの証言（トモコは深夜3時ごろまでホール）");
  if(f.appraise)notes.push("・金色の糸の縫い目はうつろの縫い方");
  if(f.truth)notes.push("・かたるが洗って縫い直した");
  const pages=[];
@@ -988,51 +1022,53 @@ function take(id){
  const m={mic:"マイクアームは宝物だからダメです、ごしゅ。",
   cactus:"サボテンは痛いですよ、ごしゅ。",
   trace:F().shelf?"跡は取れません。手帳に記録済みです。":"跡は取れません。まず本棚の上を調べましょう、ごしゅ。",
-  flower:"花束は明日の記念配信に飾りましょう。",
+  flower:"花束は明日の周年記念配信に飾りましょう。",
   cloth:L("wabisuke","金色の布は売りもんやで、ごしゅはん。"),
   frog:"この子じゃダメなんです。あの子じゃなきゃ。",
   tea:L("maidcho","休憩時間です。座ってください。お茶はここで飲むものです。"),
   ledger2:L("maidcho","台帳は持ち出し禁止です。必要な情報は記録してください。"),
   key:L("rijicho","合鍵だけは勘弁してください……。"),
-  script2:"台本は明日の記念配信で使います。",
-  altfrog:"代替の子は視聴者プレゼントにしましょう。",
+  script2:"台本は明日の周年記念配信で使います。",
+  altfrog:"代替の子はリスナープレゼントにしましょう。",
   conf:"紙吹雪は明日のお楽しみです。",
   towel2:"タオルはふかふかです。……あれ、何か包まれてませんか？"};
  say([m[id]||"それは取れません、ごしゅ。"]);
 }
 /* ---------- なにか いえ ---------- */
-function hint(){
+/* ワビスケの店は、理由なく名指しせず、ごしゅと話す中でうつろが
+   「そういえば」と思い出す形で案内する（店なら話が集まる、という理由付き）。 */
+const SHOP_HINT="……そういえば、ワビスケの店にも行ってみますか、ごしゅ？ あそこなら、色々な話が聞けそうです。";
+function hintLines(){
  /* 今いる場所に合った案内にする。調べる場所が別の所なら、まず移動を案内する。 */
  const f=F(),loc=S.loc;
- if(f.truth)return loc==="wash"?"洗濯かごを見てみましょう、ごしゅ。":"洗面所の洗濯かごを見に行きましょう、ごしゅ。";
- if(evCount()>=5)return "証拠が揃ってきました。……誰につきつけましょうか。";
+ if(f.truth)return [loc==="wash"?"洗濯かごを見てみましょう、ごしゅ。":"洗面所の洗濯かごを見に行きましょう、ごしゅ。"];
+ if(evCount()>=5)return ["証拠が揃ってきました。……誰につきつけましょうか。"];
  if(!f.shelf||!f.monitor||!f.flower){
   const rest=[!f.shelf&&"本棚の上",!f.monitor&&"モニター",!f.flower&&"ドアの近く"].filter(Boolean).join("、");
-  return loc==="room"?rest+"。そのあたりから調べると良さそうです、ごしゅ。"
-   :"配信部屋に戻って、"+rest+"を調べましょう、ごしゅ。";}
+  return [loc==="room"?rest+"。そのあたりから調べると良さそうです、ごしゅ。"
+   :"配信部屋に戻って、"+rest+"を調べましょう、ごしゅ。"];}
  if(!f.tomokoSong||!f.wabiGold){
-  if(loc==="corridor"&&!f.tomokoSong)return "トモコに話を聞いてみましょう、ごしゅ。";
-  if(loc==="shop"&&!f.wabiGold)return "ワビスケに話を聞いてみましょう、ごしゅ。";
-  if(!f.tomokoSong&&!f.wabiGold)return "廊下のトモコと、ワビスケの店で聞き込みをしましょう、ごしゅ。";
-  return !f.tomokoSong?"廊下へ行って、トモコに話を聞きましょう、ごしゅ。"
-   :"ワビスケの店へ行って、話を聞きましょう、ごしゅ。";}
- if(!S.ev.patrol)return loc==="maid"?"洗濯台帳と巡回記録を確認しましょう、ごしゅ。"
-  :"メイド控室へ行って、洗濯台帳と巡回記録を確認しましょう、ごしゅ。";
- if(!f.directorConfess)return loc==="director"?"理事長に花束と台本をつきつけてみましょう、ごしゅ。"
-  :"理事長室へ行って、理事長に花束と台本をつきつけてみましょう、ごしゅ。";
- if(!S.ev.camera)return loc==="director"?"防犯カメラのモニターを見ましょう、ごしゅ。"
-  :"理事長室へ行って、防犯カメラのモニターを見ましょう、ごしゅ。";
- if(!f.hall)return loc==="hall"?"ステージを調べて、裏取りをしましょう、ごしゅ。"
-  :"記念配信ホールへ行って、裏取りをしましょう、ごしゅ。";
- if(!f.thread)return loc==="room"?"机の引き出しを調べましょう、ごしゅ。"
-  :"配信部屋に戻って、机の引き出しを調べましょう、ごしゅ。";
- if(!S.ev.voice)return loc==="room"?"モニターのアーカイブをもう一度見ましょう、ごしゅ。"
-  :"配信部屋に戻って、モニターのアーカイブをもう一度見ましょう、ごしゅ。";
- return "証拠を集めましょう、ごしゅ。";
+  if(loc==="corridor"&&!f.tomokoSong)return ["トモコに話を聞いてみましょう、ごしゅ。"];
+  if(loc==="shop"&&!f.wabiGold)return ["ワビスケに話を聞いてみましょう、ごしゅ。"];
+  if(!f.wabiGold)return ["他の場所を回って、聞き込みをしましょう、ごしゅ。",SHOP_HINT];
+  return ["他の場所でも聞き込みをしましょう、ごしゅ。"];}
+ if(!S.ev.patrol)return [loc==="maid"?"洗濯台帳と巡回記録を確認しましょう、ごしゅ。"
+  :"メイド控室へ行って、洗濯台帳と巡回記録を確認しましょう、ごしゅ。"];
+ if(!f.directorConfess)return [loc==="director"?"理事長に花束と台本をつきつけてみましょう、ごしゅ。"
+  :"理事長室へ行って、理事長に花束と台本をつきつけてみましょう、ごしゅ。"];
+ if(!S.ev.camera)return [loc==="director"?"防犯カメラのモニターを見ましょう、ごしゅ。"
+  :"理事長室へ行って、防犯カメラのモニターを見ましょう、ごしゅ。"];
+ if(!f.hall)return [loc==="hall"?"ステージを調べて、裏取りをしましょう、ごしゅ。"
+  :"周年記念配信ホールへ行って、裏取りをしましょう、ごしゅ。"];
+ if(!f.thread)return [loc==="room"?"机の引き出しを調べましょう、ごしゅ。"
+  :"配信部屋に戻って、机の引き出しを調べましょう、ごしゅ。"];
+ if(!S.ev.voice)return [loc==="room"?"モニターのアーカイブをもう一度見ましょう、ごしゅ。"
+  :"配信部屋に戻って、モニターのアーカイブをもう一度見ましょう、ごしゅ。"];
+ return ["証拠を集めましょう、ごしゅ。"];
 }
 const CHATS=[
  "ごしゅ、わたくしは犯人じゃありませんからね？ ……たぶん。",
- "記念配信、ごしゅぬいと一緒に見守ってほしいんです。",
+ "周年記念配信、ごしゅぬいと一緒に見守ってほしいんです。",
  "お腹すきました。事件解決したら美味しいもの奢ってください、ごしゅ。",
  "メイド長の指示は正しいんですけど、たまに困るんですよね……。",
  "理事長は優しいんですけど、謝りすぎなんです。",
@@ -1046,8 +1082,8 @@ const CHATS=[
 ];
 function chat(){
  S.chat++;
- if(S.chat%2===1)say([hint()]);
- else say([CHATS[Math.floor(Math.random()*CHATS.length)]]);
+ if(S.chat%2===1)say(hintLines());
+ else{const pool=F().wabiGold?CHATS:CHATS.filter(c=>typeof c!=="string"||c.indexOf("ワビスケの店")<0);say([pool[Math.floor(Math.random()*pool.length)]]);}
  save();
 }
 /* ---------- つきつけろ ---------- */
@@ -1088,7 +1124,7 @@ function confrontWithMove(id,body,stayAtDest){
  const stage=[...summonLines(id),...body,...(locked?SUMMON[id].leave:[])];
  if(dest===origin){say(stage,()=>{restore();mainMenu();});return;}
  const short={room:"配信部屋",corridor:"廊下",shop:"ワビスケの店",maid:"メイド控室",
-  director:"理事長室",hall:"記念配信ホール",wash:"洗面所"};
+  director:"理事長室",hall:"周年記念配信ホール",wash:"洗面所"};
  const moveLine=locked
   ?NAMES[id]+"を廊下へ呼びましょう、ごしゅ。廊下へ行きましょう。"
   :NAMES[id]+"は"+short[dest]+"にいるはずです。"+short[dest]+"へ行きましょう、ごしゅ。";
@@ -1128,8 +1164,8 @@ function confront(id){
    if(id==="kataru")say([L("narr","かたるお嬢様、と呼びかけてみたが、その姿はどこにもない。うつろがきょとんとしている。"),
     "ごしゅ、今誰を呼んだんですか……？ まだ証拠が足りませんよ。",
     L("kataru","……まだ、早いですわ。"),
-    L("narr","どこからか小さな声がした気がした。気のせいかもしれない。"),hint()],restoreU);
-   else say(["えっ、わたくしですか！？ まだ証拠が足りませんよ、ごしゅ。",hint()],restoreU);
+    L("narr","どこからか小さな声がした気がした。気のせいかもしれない。"),...hintLines()],restoreU);
+   else say(["えっ、わたくしですか！？ まだ証拠が足りませんよ、ごしゅ。",...hintLines()],restoreU);
    return;}
   f.truth=true;confrontBgm=false;playBgm("wash");
   say([L("narr","集めた証拠を、うつろ本人につきつけた。"),
@@ -1152,8 +1188,8 @@ function confront(id){
   save();return;
  }
  const rebut={
-  tomoko:[L("tomoko","私が犯人ですって？ 鼻歌の証言をしたのは私なのよ。それに前夜は、うつろちゃんのためにホールで仕掛けをしてたんだから。"),
-   "ちがうみたいです、ごしゅ。"],
+  tomoko:[L("tomoko","私が犯人ですって？ 鼻歌の証言をしたのは私なのよ。それに前夜は、うつろちゃんのためにホールで仕掛けをしてたんだから。"+(f.staffWitness?"ホールのスタッフも見てたはずよ。":"")),
+   f.staffWitness?"スタッフの証言とも合ってますね。ちがうみたいです、ごしゅ。":"ちがうみたいです、ごしゅ。"],
   wabisuke:[L("wabisuke","うちが盗むかいな。ごしゅぬいは売りもんちゃう。金色の布を売ったんは事実やけどな。"),
    "ちがうみたいです、ごしゅ。"],
   mini:[L("mini","ｺﾞﾒﾝﾅｻｰｲ! ﾌﾟﾘﾝﾊﾀﾍﾞﾀｹﾄﾞ､ｺﾞｼｭﾇｲﾊｼﾗﾅｲﾉ……｡"),
@@ -1171,7 +1207,7 @@ function ending(){
  const f=F();f.found=true;confrontBgm=false;playBgm("ending");try{drawScene("wash");}catch(e){}
  say([L("narr","洗濯かごのタオルの上から、ほっぺを縫い直され、小さな王冠をかぶったごしゅぬいが見つかった。"),
   "いた……！ ごしゅぬい、いた……！",
-  "記念配信で、ごしゅにも王冠をかぶってほしくて……。かたるお嬢様が縫ってくれたみたいです。",
+  "周年記念配信で、ごしゅにも王冠をかぶってほしくて……。かたるお嬢様が縫ってくれたみたいです。",
    L("narr","うつろの銀髪が一瞬だけ金髪に変わった。メイド服のままだ。"),
    L("kataru","よく似合っておりますわ、ごしゅ様。"),
    L("narr","金髪はすぐに銀髪へ戻った。"),
@@ -1185,15 +1221,15 @@ function ending(){
   L("narr","理事長やトモコたちも、見つかった知らせを聞いて集まってきた。"),
   L("rijicho","私の合鍵の件は、どうか内緒にしてください……。本当にすみませんでした。"),
   "理事長も、サプライズありがとうございました。花束、嬉しかったです。",
-  L("tomoko","じゃあ、うつろちゃん。記念配信を始めましょ。紙吹雪の準備はできてるわよ。"),
-  L("wabisuke","代替のぬいぐるみは視聴者プレゼントやな。ええ商売や。"),
+  L("tomoko","じゃあ、うつろちゃん。周年記念配信を始めましょ。紙吹雪の準備はできてるわよ。"),
+  L("wabisuke","代替のぬいぐるみはリスナープレゼントやな。ええ商売や。"),
   L("mini","ｺﾞｼｭﾇｲ､ﾐﾂｶｯﾃﾖｶｯﾀﾈ!"),
-  L("narr","記念配信が始まった。本棚の上のごしゅぬいは王冠姿で配信を見守っている。ホールでは紙吹雪が舞った。"),
+  L("narr","周年記念配信が始まった。本棚の上のごしゅぬいは王冠姿で配信を見守っている。ホールでは紙吹雪が舞った。"),
   "ごしゅ、今日も見守っていてくださいね。",
   L("narr","――事件解決。誰も死なず、誰も悪くない。")],
   ()=>{
    S.cleared=true;clearSave();
-   $("endText").innerHTML="犯人は、深夜にうつろと入れ替わっていた繰言かたるお嬢様。<br>ごしゅぬいは王冠姿で記念配信を見守りました。<br>誰も死なず、誰も悪くない大団円です。";
+   $("endText").innerHTML="犯人は、深夜にうつろと入れ替わっていた繰言かたるお嬢様。<br>ごしゅぬいは王冠姿で周年記念配信を見守りました。<br>誰も死なず、誰も悪くない大団円です。";
    $("endOv").classList.remove("hidden");
   });
 }
@@ -1204,12 +1240,12 @@ function startGame(continued){
  if(!continued){S=newState();autoBaseline=coreOf(S);}
  try{updateEv();}catch(e){}
  confrontBgm=false;try{setLoc(S.loc||"room");}catch(e){}playBgm(S.loc||"room");
- if(continued){say(["捜査のつづきです、ごしゅ。",hint()]);}
+ if(continued){say(["捜査のつづきです、ごしゅ。",...hintLines()]);}
  else say([
-  L("narr","明日はうつろの大事な記念配信。星めぐり学園を挙げての大仕事だ。"),
+  L("narr","明日はうつろの大事な周年記念配信。星めぐり学園を挙げての大仕事だ。"),
   L("narr","配信部屋の右端、床に置いた本棚の上には、ごしゅの代表として見守ってきた「ごしゅぬい」が座っているはずだった。"),
   "ごしゅ、大変です！ 本棚の上のごしゅぬいがいなくなってしまいました……！",
-  "部屋の鍵はかかってました。窓も閉まってました。記念配信にごしゅぬいがいないなんて考えられません！",
+  "部屋の鍵はかかってました。窓も閉まってました。周年記念配信にごしゅぬいがいないなんて考えられません！",
   L("narr","慌てるうつろの銀髪が、光の加減か、一瞬だけ金色に見えた気がした。"),
   L("kataru","……落ち着きなさい。"),
   L("narr","気のせいかもしれない。うつろはいつも通りの様子だ。"),
