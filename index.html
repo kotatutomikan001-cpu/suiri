@@ -379,7 +379,7 @@ function updateEv(){const n=evCount();$("evDisp").textContent=n?"証拠 "+"●".
 const NAMES={utsuro:"うつろ",kataru:"繰言かたる",tomoko:"トモコ",wabisuke:"ワビスケ",mini:"ミニうつろ",rijicho:"理事長",maidcho:"メイド長",staff:"スタッフ",narr:"",goshu:"ごしゅ"};
 const COLORS={utsuro:"#ffe66d",kataru:"#f0c8ff",tomoko:"#ffb3d9",wabisuke:"#9fe8a8",mini:"#ffd9a0",rijicho:"#9fd8ff",maidcho:"#c9b8ff",staff:"#a8d8c8",narr:"#aab",goshu:"#b6ff9f"};
 let queue=[],afterQueue=null,typing=false,typeTimer=null,curText="",msgMeasure=null;
-function L(who,text,name){return{who,text,name}}
+function L(who,text,name,slow){return{who,text,name,slow:!!slow}}
 /* かたるの話者名は、真相で本人が名乗るまでは「？？？」に伏せる。
    ワビスケから名前を聞いた後も、一瞬の声や姿がその人物だと確定させず、
    「かたるっぽいな？ けど出てくるの？」くらいの伏線に留める。 */
@@ -526,20 +526,21 @@ function showNext(){
  $("msgName").style.color=COLORS[line.who]||"#ffe66d";
  const pages=splitMsgPages(formatMsgText(line.text));
  curText=pages[0]||"";
- if(pages.length>1)queue.unshift(...pages.slice(1).map(t=>L(line.who,t,line.name)));
+ if(pages.length>1)queue.unshift(...pages.slice(1).map(t=>L(line.who,t,line.name,line.slow)));
  typing=true;$("msgNext").style.display="none";
  let i=0;$("msgText").textContent="";
  clearInterval(typeTimer);
+ /* 最終ナレーションだけ、余韻を持たせて1文字ずつゆっくり表示する */
  typeTimer=setInterval(()=>{i++;$("msgText").textContent=curText.slice(0,i);
   if(i>=curText.length){clearInterval(typeTimer);typing=false;
-   if(queue.length||afterQueue)$("msgNext").style.display="block";else mainMenu();}},16);
+   if(queue.length||afterQueue)$("msgNext").style.display="block";else mainMenu();}},line.slow?130:16);
 }
 function advance(){
- playSe("message");
  if($("titleOv").classList.contains("hidden")===false||!$("staffOv").classList.contains("hidden")||!$("endOv").classList.contains("hidden"))return;
- if(typing){clearInterval(typeTimer);typing=false;$("msgText").textContent=curText;
+ /* 送るメッセージが無い時のタップでは音を鳴らさない */
+ if(typing){playSe("message");clearInterval(typeTimer);typing=false;$("msgText").textContent=curText;
   if(queue.length||afterQueue)$("msgNext").style.display="block";else mainMenu();return;}
- if(queue.length||afterQueue!==null||$("msgNext").style.display==="block")showNext();
+ if(queue.length||afterQueue!==null||$("msgNext").style.display==="block"){playSe("message");showNext();}
 }
 $("msg").addEventListener("click",advance);
 $("visual").addEventListener("click",advance);
@@ -554,7 +555,7 @@ function renderMenu(title,items,back){
 function paintSel(){[...$("cmdList").children].forEach((b,i)=>b.classList.toggle("sel",i===menuSel));
  const el=$("cmdList").children[menuSel];if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"});}
 function choose(){const it=menuItems[menuSel];if(it&&it.fn){if(!/犯人だと言う/.test(it.label))playSe("decide");it.fn();}}
-function moveSel(d){if(!menuItems.length)return;menuSel=(menuSel+d+menuItems.length)%menuItems.length;paintSel();playSe("cursor");}
+function moveSel(d){if(menuItems.length<2)return;menuSel=(menuSel+d+menuItems.length)%menuItems.length;paintSel();playSe("cursor");}
 function mainMenu(){
  renderMenu("コマンド",[
   {label:"しらべろ",fn:examineMenu},{label:"きけ",fn:askMenu},
@@ -629,8 +630,10 @@ function win(x,y,w,h){R(x,y,w,h,"#2b3a67");R(x+4,y+4,w-8,h-8,"#a8d8f0");R(x+w/2-
 function door(x,y,w,h,c){R(x,y,w,h,c);R(x+6,y+6,w-12,h-12,"rgba(255,255,255,.14)");R(x+w-16,y+h/2,7,7,"#e8c85a");}
 function shelf(x,y,w,rows){for(let r=0;r<rows;r++){R(x,y+r*44,w,6,"#7a5230");
  for(let i=0;i<w/16-1;i++){const cols=["#c94f4f","#4f7ac9","#57b06a","#e0b84f","#9a6ac9","#e8e3d5"];R(x+6+i*16,y+r*44-30,11,30,cols[(i+r*2)%6]);}}}
-function frogPlush(x,y,s,crown){R(x,y+8*s,26*s,18*s,"#69b84a");R(x+3*s,y,8*s,10*s,"#69b84a");R(x+15*s,y,8*s,10*s,"#69b84a");
+function frogPlush(x,y,s,crown,cheeks){R(x,y+8*s,26*s,18*s,"#69b84a");R(x+3*s,y,8*s,10*s,"#69b84a");R(x+15*s,y,8*s,10*s,"#69b84a");
  R(x+5*s,y+2*s,4*s,4*s,"#111");R(x+17*s,y+2*s,4*s,4*s,"#111");R(x+7*s,y+15*s,12*s,8*s,"#eaf5c8");
+ /* 修繕された両方のほっぺたはピンク色 */
+ if(cheeks){R(x+1*s,y+13*s,5*s,5*s,"#f49ac1");R(x+20*s,y+13*s,5*s,5*s,"#f49ac1");}
  if(crown){R(x+8*s,y-9*s,10*s,7*s,"#f2c93c");R(x+8*s,y-13*s,3*s,5*s,"#f2c93c");R(x+12*s,y-14*s,3*s,6*s,"#f2c93c");R(x+16*s,y-13*s,3*s,5*s,"#f2c93c");}}
 function drawRoom(){
  /* 廊下と同じ480x320のフラットなドット絵で、うつろの配信部屋を描く。
@@ -753,7 +756,7 @@ function drawScene(loc){
   R(196,138,104,104,"#e8ecef");R(214,156,68,68,"#9ab4ba");R(226,168,44,44,"#dfe9ec");
   R(330,196,104,52,"#c9a86a");for(let i=0;i<5;i++)R(336+i*20,196,5,52,"#a8854e");
   R(340,182,84,20,"#fff");R(356,172,52,16,"#f2d8e8");
-  if(S&&F().found)frogPlush(362,138,2,true);}
+  if(S&&F().found)frogPlush(362,138,2,true,true);}
 }
 function setLoc(loc){S.loc=loc;$("locName").textContent=LOCS[loc].name;try{drawScene(loc);}catch(e){}if(started&&!confrontBgm)playBgm(loc);save();}
 /* ---------- しらべろ ---------- */
@@ -1372,7 +1375,7 @@ function ending(){
   L("mini","ｺﾞｼｭﾇｲ､ﾐﾂｶｯﾃﾖｶｯﾀﾈ!"),
   L("narr","周年記念配信が始まった。本棚の上のごしゅぬいは王冠姿で配信を見守っている。ホールでは紙吹雪が舞った。"),
   "ごしゅ、今日も見守っていてくださいね。",
-  L("narr","――事件解決。誰も傷つかなかった。誰も悪くなかった。")],
+  L("narr","――事件解決。誰も傷つかなかった。誰も悪くなかった。",null,true)],
   startStaffRoll);
 }
 /* ---------- 開始 ---------- */
@@ -1428,8 +1431,9 @@ function adjustOvVolume(d){const el=ovCurrent();if(!isVolSlider(el))return false
  if(next!==cur){el.value=next;el.dispatchEvent(new Event("input",{bubbles:true}));playSe("cursor");}
  return true;}
 function activateOv(){const b=ovCurrent();if(!b)return;
- if(isVolSlider(b)){playSe("cursor");return;}b.click();}
-function moveOv(d){const bs=ovButtons();if(!bs.length)return;
+ if(isVolSlider(b))return; /* 音量は左右で調整。決定では何も起きないので音も鳴らさない */
+ b.click();}
+function moveOv(d){const bs=ovButtons();if(bs.length<2)return;
  ovSel=(ovSel+d+bs.length)%bs.length;paintOv();playSe("cursor");}
 function refreshTitle(){
  const has=hasProgress(loadSave());
