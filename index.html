@@ -45,7 +45,7 @@ button.cmd:active{background:#1d4a9e}
 #msgText{white-space:pre-wrap;overflow-wrap:anywhere}
 #msgNext{position:absolute;right:14px;bottom:8px;color:#ffe66d;animation:blink 1s steps(2) infinite;display:none}
 @keyframes blink{50%{opacity:0}}
-@keyframes staffRollScroll{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+@keyframes staffRollScroll{from{transform:translateY(0)}to{transform:translateY(calc(-1 * var(--staffRollDistance,100%)))}}
 .overlay{position:absolute;inset:8px;background:radial-gradient(circle at 84% 14%,rgba(255,246,175,.98) 0 40px,rgba(255,246,175,0) 82px),radial-gradient(ellipse at 16% 17%,rgba(255,255,255,.78) 0 52px,rgba(255,255,255,0) 96px),radial-gradient(ellipse at 76% 82%,rgba(255,255,255,.58) 0 64px,rgba(255,255,255,0) 116px),linear-gradient(180deg,#a9dcff 0%,#d9efff 38%,#ffe0ec 72%,#fff0c9 100%);color:#26365f;border:4px double #315b8f;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(10px,3dvh,20px) 16px;gap:clamp(6px,2dvh,14px)}
 .overlay h1{margin:0;font-size:clamp(22px,min(5.2vw,9dvh),44px);line-height:1.35;color:#74365f;text-shadow:2px 2px 0 #fff,4px 4px 0 rgba(255,209,102,.85);letter-spacing:2px}
 .overlay .sub{color:#27618f;font-size:clamp(13px,min(2.6vw,4.6dvh),20px);font-weight:bold;letter-spacing:2px;text-shadow:1px 1px 0 rgba(255,255,255,.8)}
@@ -65,12 +65,14 @@ button.cmd:active{background:#1d4a9e}
 #staffOv{background:#05070f;color:#fff;border-color:#fff;cursor:pointer;overflow:hidden;padding:0;gap:0;z-index:20;opacity:1;transition:opacity .9s ease}
 #staffOv.fading{opacity:0;pointer-events:none}
 #staffOv.fadingFast{transition-duration:.45s}
-#staffRoll{position:absolute;left:0;right:0;top:100%;padding:0 18px;text-align:center;font-size:clamp(15px,min(3.4vw,3.6dvh),20px);line-height:1.9;letter-spacing:1px;will-change:transform}
+#staffRoll{position:absolute;left:0;right:0;top:100%;padding:0 18px;text-align:center;font-size:clamp(15px,min(3.4vw,3.6dvh),20px);line-height:1.9;letter-spacing:1px;will-change:transform;transition:opacity .45s ease}
 #staffRoll .rollTitle{font-size:clamp(22px,min(5vw,6dvh),34px);line-height:1.5;color:#ffe66d;letter-spacing:3px;margin-bottom:1.6em}
 #staffRoll h2{font-size:1.15em;line-height:1.5;color:#9fd8ff;letter-spacing:3px;margin:1.8em 0 .7em}
 #staffRoll p{margin:0;color:#fff;font-size:1em;line-height:1.9;text-shadow:none}
 #staffRoll .rollThanks{margin-top:2.4em;color:#ffe66d}
 #staffSkip{position:absolute;right:12px;bottom:10px;z-index:2;color:#aab;font-size:clamp(11px,min(2.4vw,2.8dvh),14px);letter-spacing:1px;pointer-events:none}
+#staffEnd{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(48px,min(14vw,18dvh),96px);line-height:1.2;letter-spacing:.18em;text-indent:.18em;opacity:0;visibility:hidden;transition:opacity .8s ease;pointer-events:none}
+#staffEnd.show{opacity:1;visibility:visible}
 .slotList{display:flex;flex-direction:column;gap:10px;width:min(560px,92%)}
 .slotRow{display:flex;gap:8px;align-items:stretch}
 .slotBtn{flex:1;background:rgba(255,255,255,.9);color:#24466f;border:3px solid #315b8f;font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;letter-spacing:1px;text-align:left;line-height:1.5;box-shadow:4px 4px 0 rgba(49,91,143,.4)}
@@ -230,6 +232,7 @@ if(v.bgmOn===false){a.removeAttribute("autoplay");a.pause();}}catch(e){}})();
    <p>効果音：効果音ラボ</p>
    <p class="rollThanks">プレイしてくれてありがとうございました。</p>
   </div>
+  <div id="staffEnd" aria-hidden="true">おしまい</div>
   <div id="staffSkip">タップ／クリック・キー・ゲームパッドでスキップ</div>
  </div>
  <div class="overlay hidden" id="endOv">
@@ -1255,7 +1258,7 @@ function confront(id){
  confrontWithMove(id,[L("narr","ごしゅは、"+NAMES[id]+"を犯人だと言った。"),...rb]);
 }
 /* ---------- スタッフロール ---------- */
-let staffRollTimer=null,staffRollFadeTimer=null,staffRollArmedAt=0,staffRollPreview=false,staffRollFading=false;
+let staffRollTimer=null,staffRollFadeTimer=null,staffRollArmedAt=0,staffEndArmedAt=0,staffRollPreview=false,staffRollFading=false,staffRollEnded=false;
 function staffRollOpen(){return !$("staffOv").classList.contains("hidden");}
 function showEndScreen(){
  $("endText").innerHTML="犯人は、深夜にうつろと入れ替わっていた繰言かたるお嬢様。<br>ごしゅぬいは王冠姿で周年記念配信を見守りました。<br>このちっちゃこいミステリーはこれでおしまい、星めぐり学園は今日も平和です。";
@@ -1266,9 +1269,8 @@ function finishStaffRoll(skipped){
  staffRollFading=true;
  clearTimeout(staffRollTimer);staffRollTimer=null;
  const ov=$("staffOv");
- /* 次の画面を下に出してから、スタッフロールをフェードアウトする。
-    自然終了時は最後のお礼を見せた余韻の後にゆっくり（0.9秒）、
-    スキップ時は短く（0.45秒）切り替える。 */
+ /* 「おしまい」で入力を受けたら、次の画面を下に出してから
+    スタッフロールの画面を0.9秒のフェードで切り替える。 */
  if(staffRollPreview){
   /* 試し表示はセーブ・進行に触れず、タイトルへ戻る */
   started=false;
@@ -1281,15 +1283,33 @@ function finishStaffRoll(skipped){
  ov.classList.add("fading");
  clearTimeout(staffRollFadeTimer);
  staffRollFadeTimer=setTimeout(()=>{
-  staffRollFadeTimer=null;staffRollFading=false;staffRollPreview=false;
-  const roll=$("staffRoll");roll.style.animation="none";roll.style.transform="";
+  staffRollFadeTimer=null;staffRollFading=false;staffRollPreview=false;staffRollEnded=false;
+  const roll=$("staffRoll");roll.style.animation="none";roll.style.transform="";roll.style.visibility="";roll.style.opacity="";
+  const end=$("staffEnd");end.classList.remove("show");end.setAttribute("aria-hidden","true");
+  $("staffSkip").style.display="";
   ov.classList.add("hidden");ov.classList.remove("fading","fadingFast");
  },skipped?450:900);
 }
+function showStaffEnd(){
+ if(!staffRollOpen()||staffRollFading||staffRollEnded)return;
+ staffRollEnded=true;
+ clearTimeout(staffRollTimer);staffRollTimer=null;
+ const roll=$("staffRoll");roll.style.animation="none";roll.style.opacity="0";
+ $("staffSkip").style.display="none";
+ const end=$("staffEnd");end.classList.add("show");end.setAttribute("aria-hidden","false");
+ /* 流れ終わり／スキップと同じ入力でそのまま進まないよう、少しだけ待つ */
+ staffEndArmedAt=Date.now()+600;
+}
 function skipStaffRoll(){
+ if(!staffRollOpen()||staffRollFading)return false;
+ if(staffRollEnded){
+  /* 「おしまい」は何か押すまで表示したままにする */
+  if(Date.now()<staffEndArmedAt)return false;
+  playSe("decide");finishStaffRoll(false);return true;
+ }
  /* 最終ナレーションを送った同じタップ／キー長押しで即スキップしない */
- if(!staffRollOpen()||staffRollFading||Date.now()<staffRollArmedAt)return false;
- playSe("decide");finishStaffRoll(true);return true;
+ if(Date.now()<staffRollArmedAt)return false;
+ playSe("decide");showStaffEnd();return true;
 }
 function startStaffRoll(preview){
  staffRollPreview=!!preview;
@@ -1301,19 +1321,22 @@ function startStaffRoll(preview){
   playBgm("ending",true);
  }else{S.cleared=true;clearSave();}
  const ov=$("staffOv"),roll=$("staffRoll");
- clearTimeout(staffRollFadeTimer);staffRollFadeTimer=null;staffRollFading=false;
+ clearTimeout(staffRollFadeTimer);staffRollFadeTimer=null;staffRollFading=false;staffRollEnded=false;
  ov.classList.remove("hidden","fading","fadingFast");
- roll.style.animation="none";roll.style.transform="translateY(0)";
+ const end=$("staffEnd");end.classList.remove("show");end.setAttribute("aria-hidden","true");
+ $("staffSkip").style.display="";
+ roll.style.animation="none";roll.style.transform="translateY(0)";roll.style.visibility="";roll.style.opacity="";
  void roll.offsetHeight; /* アニメーションを最初から始めるための再計算 */
+ /* 画面の下から入り、最後の行まで画面の上へ流れ切る距離 */
  const distance=ov.clientHeight+roll.scrollHeight;
- /* エンディング曲（約63秒・ループ）の間に収まるよう、速さから長さを決める */
- const duration=Math.min(42,Math.max(28,distance/52));
+ roll.style.setProperty("--staffRollDistance",distance+"px");
+ /* 読みやすい速さを保ちながら、全部が画面外へ出るまで流す */
+ const duration=Math.min(50,Math.max(30,distance/55));
  roll.style.animation="staffRollScroll "+duration+"s linear forwards";
  staffRollArmedAt=Date.now()+700;
  clearTimeout(staffRollTimer);
- /* 流れ終わったら、最後の「プレイしてくれてありがとうございました。」を
-    約2.6秒見せて余韻を置いてから、フェードで事件解決画面へ切り替える */
- staffRollTimer=setTimeout(()=>finishStaffRoll(false),duration*1000+2600);
+ /* 流れ切ったら真ん中に大きく「おしまい」を出し、入力があるまで待つ */
+ staffRollTimer=setTimeout(showStaffEnd,duration*1000);
 }
 $("staffOv").addEventListener("pointerdown",e=>{e.stopPropagation();skipStaffRoll();});
 $("staffOv").addEventListener("click",e=>{e.stopPropagation();skipStaffRoll();});
@@ -1347,7 +1370,9 @@ function ending(){
 /* ---------- 開始 ---------- */
 function startGame(continued){
  started=true;clearTimeout(staffRollTimer);staffRollTimer=null;
- clearTimeout(staffRollFadeTimer);staffRollFadeTimer=null;staffRollFading=false;
+ clearTimeout(staffRollFadeTimer);staffRollFadeTimer=null;staffRollFading=false;staffRollEnded=false;
+ $("staffEnd").classList.remove("show");$("staffEnd").setAttribute("aria-hidden","true");
+ $("staffSkip").style.display="";$("staffRoll").style.visibility="";$("staffRoll").style.opacity="";
  $("staffOv").classList.remove("fading","fadingFast");
  $("titleOv").classList.add("hidden");$("staffOv").classList.add("hidden");$("endOv").classList.add("hidden");
  if(!continued){S=newState();autoBaseline=coreOf(S);}
