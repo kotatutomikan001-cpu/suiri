@@ -62,7 +62,9 @@ button.cmd:active{background:#1d4a9e}
 #creditOv{cursor:default;gap:clamp(4px,1.4dvh,10px)}
 #creditList{text-align:left;font-size:clamp(11px,min(2.4vw,3.4dvh),15px);line-height:1.55;color:#34415e;background:rgba(255,255,255,.6);border:2px solid rgba(49,91,143,.5);padding:8px 14px;max-width:96%;max-height:72dvh;overflow-y:auto}
 #creditList b{color:#74365f}
-#staffOv{background:#05070f;color:#fff;border-color:#fff;cursor:pointer;overflow:hidden;padding:0;gap:0}
+#staffOv{background:#05070f;color:#fff;border-color:#fff;cursor:pointer;overflow:hidden;padding:0;gap:0;z-index:20;opacity:1;transition:opacity .9s ease}
+#staffOv.fading{opacity:0;pointer-events:none}
+#staffOv.fadingFast{transition-duration:.45s}
 #staffRoll{position:absolute;left:0;right:0;top:100%;padding:0 18px;text-align:center;font-size:clamp(15px,min(3.4vw,3.6dvh),20px);line-height:1.9;letter-spacing:1px;will-change:transform}
 #staffRoll .rollTitle{font-size:clamp(22px,min(5vw,6dvh),34px);line-height:1.5;color:#ffe66d;letter-spacing:3px;margin-bottom:1.6em}
 #staffRoll h2{font-size:1.15em;line-height:1.5;color:#9fd8ff;letter-spacing:3px;margin:1.8em 0 .7em}
@@ -1213,7 +1215,9 @@ function confront(id){
    L("kataru","では、うつろさんと入れ替わりますわ。"),
    L("narr","かたるお嬢様はメイド服に着替え、髪型も戻してから、自分の意志でうつろへ戻った。金髪が銀髪に変わる。"),
    "……あれ？ わたくし、今まで何を……？ ごしゅ、どうしてそんな顔をしているんですか……？",
-   L("narr","ごしゅは、かたるお嬢様の話をうつろに説明した。うつろは真っ赤になった。"),
+   L("narr","ごしゅは、かたるお嬢様の話をうつろに説明した。うつろはしばらく言葉を失っていた。"),
+   "えっ……？ わたくしの中に、もう一人……？ そんな、信じられません……。",
+   "かたるさんって、さっきの金髪のお嬢様ですか……？ でも証拠が全部、そう言ってますね……。",
    "か、かたるさん……！ そういうことは申し送りしてください……！",
    "ごめんなさい、ごしゅ！ 犯人は、わたくしたちでした……！",
    L("narr","洗面所へ行けるようになった。")]);
@@ -1235,29 +1239,41 @@ function confront(id){
  confrontWithMove(id,[L("narr","ごしゅは、"+NAMES[id]+"を犯人だと言った。"),...rb]);
 }
 /* ---------- スタッフロール ---------- */
-let staffRollTimer=null,staffRollArmedAt=0,staffRollPreview=false;
+let staffRollTimer=null,staffRollFadeTimer=null,staffRollArmedAt=0,staffRollPreview=false,staffRollFading=false;
 function staffRollOpen(){return !$("staffOv").classList.contains("hidden");}
 function showEndScreen(){
  $("endText").innerHTML="犯人は、深夜にうつろと入れ替わっていた繰言かたるお嬢様。<br>ごしゅぬいは王冠姿で周年記念配信を見守りました。<br>このちっちゃこいミステリーはこれでおしまい、星めぐり学園は今日も平和です。";
  $("endOv").classList.remove("hidden");
 }
-function finishStaffRoll(){
- if(!staffRollOpen())return;
+function finishStaffRoll(skipped){
+ if(!staffRollOpen()||staffRollFading)return;
+ staffRollFading=true;
  clearTimeout(staffRollTimer);staffRollTimer=null;
- const roll=$("staffRoll");roll.style.animation="none";roll.style.transform="";
- $("staffOv").classList.add("hidden");
+ const ov=$("staffOv");
+ /* 次の画面を下に出してから、スタッフロールをフェードアウトする。
+    自然終了時は最後のお礼を見せた余韻の後にゆっくり（0.9秒）、
+    スキップ時は短く（0.45秒）切り替える。 */
  if(staffRollPreview){
   /* 試し表示はセーブ・進行に触れず、タイトルへ戻る */
-  staffRollPreview=false;started=false;
+  started=false;
   $("endOv").classList.add("hidden");$("loadOv").classList.add("hidden");$("creditOv").classList.add("hidden");
   $("titleOv").classList.remove("hidden");
   refreshTitle();playBgm("title",true,true);
  }else showEndScreen();
+ if(skipped)ov.classList.add("fadingFast");
+ void ov.offsetHeight; /* フェード開始前の状態を確定させる */
+ ov.classList.add("fading");
+ clearTimeout(staffRollFadeTimer);
+ staffRollFadeTimer=setTimeout(()=>{
+  staffRollFadeTimer=null;staffRollFading=false;staffRollPreview=false;
+  const roll=$("staffRoll");roll.style.animation="none";roll.style.transform="";
+  ov.classList.add("hidden");ov.classList.remove("fading","fadingFast");
+ },skipped?450:900);
 }
 function skipStaffRoll(){
  /* 最終ナレーションを送った同じタップ／キー長押しで即スキップしない */
- if(!staffRollOpen()||Date.now()<staffRollArmedAt)return false;
- playSe("decide");finishStaffRoll();return true;
+ if(!staffRollOpen()||staffRollFading||Date.now()<staffRollArmedAt)return false;
+ playSe("decide");finishStaffRoll(true);return true;
 }
 function startStaffRoll(preview){
  staffRollPreview=!!preview;
@@ -1269,7 +1285,8 @@ function startStaffRoll(preview){
   playBgm("ending",true);
  }else{S.cleared=true;clearSave();}
  const ov=$("staffOv"),roll=$("staffRoll");
- ov.classList.remove("hidden");
+ clearTimeout(staffRollFadeTimer);staffRollFadeTimer=null;staffRollFading=false;
+ ov.classList.remove("hidden","fading","fadingFast");
  roll.style.animation="none";roll.style.transform="translateY(0)";
  void roll.offsetHeight; /* アニメーションを最初から始めるための再計算 */
  const distance=ov.clientHeight+roll.scrollHeight;
@@ -1278,7 +1295,9 @@ function startStaffRoll(preview){
  roll.style.animation="staffRollScroll "+duration+"s linear forwards";
  staffRollArmedAt=Date.now()+700;
  clearTimeout(staffRollTimer);
- staffRollTimer=setTimeout(finishStaffRoll,duration*1000+250);
+ /* 流れ終わったら、最後の「プレイしてくれてありがとうございました。」を
+    約2.6秒見せて余韻を置いてから、フェードで事件解決画面へ切り替える */
+ staffRollTimer=setTimeout(()=>finishStaffRoll(false),duration*1000+2600);
 }
 $("staffOv").addEventListener("pointerdown",e=>{e.stopPropagation();skipStaffRoll();});
 $("staffOv").addEventListener("click",e=>{e.stopPropagation();skipStaffRoll();});
@@ -1291,7 +1310,7 @@ function ending(){
    L("narr","うつろの銀髪が一瞬だけ金髪に変わった。メイド服のままだ。"),
    L("kataru","よく似合っておりますわ、ごしゅ様。"),
    L("narr","金髪はすぐに銀髪へ戻った。"),
-   "……あれ？ わたくし、今何か言いましたか？ かたるさん、次からはメモを残してくださいね……。",
+   "……あれ？ わたくし、今何か言いましたか？ ……かたるさん、ですよね？ 次からはメモを残してくださいね……。",
   L("narr","見つかった知らせを聞いて、廊下からメイド長がやって来た。"),
   L("maidcho","うつろさん。私のお願いの仕方が適切ではありませんでした。申し訳ありません。"),
   L("narr","メイド長は謝った直後、うつろの勤務表をその場で組み直し、配信後の休みを勝手に入れてしまった。"),
@@ -1312,6 +1331,8 @@ function ending(){
 /* ---------- 開始 ---------- */
 function startGame(continued){
  started=true;clearTimeout(staffRollTimer);staffRollTimer=null;
+ clearTimeout(staffRollFadeTimer);staffRollFadeTimer=null;staffRollFading=false;
+ $("staffOv").classList.remove("fading","fadingFast");
  $("titleOv").classList.add("hidden");$("staffOv").classList.add("hidden");$("endOv").classList.add("hidden");
  if(!continued){S=newState();autoBaseline=coreOf(S);}
  try{updateEv();}catch(e){}
