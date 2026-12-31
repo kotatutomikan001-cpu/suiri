@@ -77,6 +77,11 @@ button.cmd:active{background:#1d4a9e}
 #staffSkip{position:absolute;right:12px;bottom:10px;z-index:2;color:#aab;font-size:clamp(11px,min(2.4vw,2.8dvh),14px);letter-spacing:1px;pointer-events:none}
 #staffEnd{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(48px,min(14vw,18dvh),96px);line-height:1.2;letter-spacing:.18em;text-indent:.18em;opacity:0;visibility:hidden;transition:opacity .8s ease;pointer-events:none}
 #staffEnd.show{opacity:1;visibility:visible}
+#fictionOv{position:absolute;inset:8px;background:#000;color:#fff;z-index:30;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;opacity:1;transition:opacity 1.2s ease}
+#fictionOv.fading{opacity:0}
+#fictionText{margin:0;font-size:clamp(15px,min(3.6vw,4.2dvh),21px);line-height:2.1;letter-spacing:2px;color:#fff;text-shadow:none;animation:fictionFadeIn .9s ease both}
+@keyframes fictionFadeIn{from{opacity:0}to{opacity:1}}
+#fictionSkip{position:absolute;right:12px;bottom:10px;color:#888;font-size:clamp(11px,min(2.4vw,2.8dvh),14px);letter-spacing:1px;pointer-events:none}
 .slotList{display:flex;flex-direction:column;gap:10px;width:min(560px,92%)}
 .slotRow{display:flex;gap:8px;align-items:stretch}
 .slotBtn{flex:1;background:rgba(18,28,58,.88);color:#f2f6ff;border:3px solid #9fc4ee;font-family:inherit;font-size:16px;padding:10px 14px;cursor:pointer;letter-spacing:1px;text-align:left;line-height:1.5;box-shadow:4px 4px 0 rgba(5,10,30,.5)}
@@ -105,6 +110,7 @@ button.cmd:active{background:#1d4a9e}
  #msg{font-size:15px;padding:8px 12px;line-height:1.5}
  #cmdHead{font-size:11px;padding-bottom:3px;margin-bottom:4px}
  .overlay{inset:4px}
+ #fictionOv{inset:4px}
  /* ロード画面はスロット4行＋もどるを一画面に収める */
  #loadOv h1{font-size:24px!important}
  #loadOv p{font-size:14px;line-height:1.45}
@@ -151,6 +157,11 @@ if(v.bgmOn===false){a.removeAttribute("autoplay");a.pause();}}catch(e){}})();
   </div>
   <div id="msg"><div id="msgName"></div><div id="msgText"></div><div id="msgNext">▼</div></div>
  </div>
+ <div id="fictionOv" aria-label="フィクション表示">
+  <p id="fictionText">この物語はフィクションです。<br>実際の団体、人物、VTuberさんとは関係や設定が異なります。</p>
+  <div id="fictionSkip">タップ／クリック・キー・ゲームパッドでスキップ</div>
+ </div>
+ <noscript><style>#fictionOv{display:none}</style></noscript>
  <div class="overlay" id="titleOv">
   <h1 id="titleLogo">氷室うつろ推理劇場</h1>
   <div class="sub">～消えたご主人様～</div>
@@ -331,6 +342,31 @@ function refreshSoundUI(){
  if($("bgmVol"))$("bgmVol").value=Math.round(soundSet.bgmVol*100);
  if($("seVol"))$("seVol").value=Math.round(soundSet.seVol*100);
 }
+/* ---------- 冒頭のフィクション表示 ---------- */
+/* 起動直後に黒背景で一文を出し、黒くフェードアウトしてからタイトル画面へ行く。
+   タップ／クリック・キー・ゲームパッドでスキップできる（急な切り替わりにはしない）。
+   ?staffroll の試し表示では出さない。タイトルへ戻ってきた時も再表示しない */
+let fictionTimer=null,fictionFadeTimer=null,fictionDone=false,fictionFading=false;
+function fictionOpen(){return !fictionDone&&!$("fictionOv").classList.contains("hidden");}
+function finishFiction(){
+ if(fictionDone||fictionFading)return;
+ fictionFading=true;
+ clearTimeout(fictionTimer);fictionTimer=null;
+ const ov=$("fictionOv");
+ void ov.offsetHeight; /* フェード開始前の状態を確定させる */
+ ov.classList.add("fading");
+ clearTimeout(fictionFadeTimer);
+ fictionFadeTimer=setTimeout(()=>{
+  fictionFadeTimer=null;fictionFading=false;fictionDone=true;
+  ov.classList.add("hidden");ov.classList.remove("fading");
+ },1200);
+}
+function skipFiction(){
+ if(!fictionOpen()||fictionFading)return false;
+ finishFiction();return true;
+}
+$("fictionOv").addEventListener("pointerdown",e=>{e.stopPropagation();skipFiction();});
+$("fictionOv").addEventListener("click",e=>{e.stopPropagation();skipFiction();});
 const LOCS={
  room:{name:"うつろの配信部屋"},
  corridor:{name:"星めぐり学園の廊下"},
@@ -1402,7 +1438,7 @@ function startGame(continued){
   "ごしゅ探偵、一緒に調べてください。コマンドで指示してくださいね。"]);
 }
 function requestStart(continued){
- if(staffRollOpen())return;
+ if(fictionOpen()||staffRollOpen())return;
  if($("titleOv").classList.contains("hidden")&&$("staffOv").classList.contains("hidden")&&$("endOv").classList.contains("hidden"))return;
  if(continued){S=loadSave()||newState();autoBaseline=coreOf(S);startGame(true);}
  else startGame(false); /* 新規開始でもオートセーブとスロットは消さない */
@@ -1509,6 +1545,7 @@ bindPress($("titleOv"),()=>{if($("loadOv").classList.contains("hidden")&&$("cont
 bindPress($("endOv"),()=>requestStart(false));
 /* ---------- 入力 ---------- */
 document.addEventListener("keydown",e=>{
+ if(fictionOpen()){if(!e.repeat){e.preventDefault();skipFiction();}return;}
  if(e.key==="m"||e.key==="M"){soundSet.bgmOn=!soundSet.bgmOn;saveSound();refreshSoundUI();
   if(soundSet.bgmOn){audioUnlocked=true;currentBgmKey=null;playBgm(desiredBgm,false,desiredBgm==="title");}else stopBgm();return;}
  if(staffRollOpen()){if(!e.repeat){e.preventDefault();skipStaffRoll();}return;}
@@ -1546,15 +1583,17 @@ function padLoop(ts){
   const loadOpen=!$("loadOv").classList.contains("hidden");
   const creditOpen=!$("creditOv").classList.contains("hidden");
   const rollOpen=staffRollOpen();
+  const fiction=fictionOpen();
   const titleOpen=loadOpen||creditOpen||rollOpen||!$("titleOv").classList.contains("hidden")||!$("endOv").classList.contains("hidden");
-  if(rollOpen&&(press(0)||press(1)||press(9))){unlockAudio();skipStaffRoll();}
+  if(fiction){if(b.some((x,i)=>press(i))){unlockAudio();skipFiction();}}
+  else if(rollOpen&&(press(0)||press(1)||press(9))){unlockAudio();skipStaffRoll();}
   else if(press(0)||press(9)){unlockAudio();
    if(loadOpen||creditOpen||!$("titleOv").classList.contains("hidden")){activateOv();}
    else if(titleOpen){requestStart(false);}
    else if(typing||queue.length||$("msgNext").style.display==="block")advance();
    else choose();
   }
-  if(press(1)&&creditOpen)closeCredit();
+  if(!fiction&&press(1)&&creditOpen)closeCredit();
   else if(press(1)&&loadOpen)closeLoad();
   else if(press(1)&&menuBack&&!titleOpen)menuBack();
   const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
@@ -1564,7 +1603,8 @@ function padLoop(ts){
   const dirKey=dx+","+dy;
   if(dirKey!=="0,0"&&(dirKey!==padDirPrev||ts-padAxisAt>200)){
    unlockAudio();
-   if(dy!==0){if(titleOpen&&!rollOpen)moveOv(dy);else if(!titleOpen)moveSel(dy);}
+   if(fiction){/* フィクション表示中は下のタイトル画面のカーソルを動かさない */}
+   else if(dy!==0){if(titleOpen&&!rollOpen)moveOv(dy);else if(!titleOpen)moveSel(dy);}
    else if(dx!==0){
     if(titleOpen&&!rollOpen){if(!adjustOvVolume(dx))moveOv(dx);}
     else if(!titleOpen)moveSel(dx);
@@ -1592,8 +1632,15 @@ try{refreshSoundUI();}catch(e){}
 /* 隠し入口: URLに ?staffroll を付けるとタイトルから直接スタッフロールを試し表示する */
 let staffRollPreviewRequested=false;
 try{staffRollPreviewRequested=new URLSearchParams(location.search).has("staffroll");}catch(e){}
-if(staffRollPreviewRequested){try{startStaffRoll(true);}catch(e){}}
-else try{playBgm("title",true,true);}catch(e){}
+if(staffRollPreviewRequested){
+ fictionDone=true;$("fictionOv").classList.add("hidden");
+ try{startStaffRoll(true);}catch(e){}
+}else{
+ /* フィクション表示を3.6秒出してから、黒くフェードアウトしてタイトル画面へ。
+    タイトル曲は従来通り、PCでは開いた時点から、スマホでは最初のタップから鳴る */
+ fictionTimer=setTimeout(finishFiction,3600);
+ try{playBgm("title",true,true);}catch(e){}
+}
 $("msgName").textContent="うつろ";
 $("msgText").textContent="ごしゅ、捜査開始を押してください。";
 try{mainMenu();}catch(e){}
